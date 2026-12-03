@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import styled from 'styled-components';
 import { Product, ProductStatus, StorePromotion, StoreSettings } from '../../data/content';
-import frontImgUrl from '../../assets/front.webp';
-import backImgUrl from '../../assets/back.webp';
+import frontImgUrl from '../../assets/tee1-black-front.png';
+import backImgUrl from '../../assets/tee1-black-back.png';
 import tee2FrontUrl from '../../assets/tee2-front.jpg';
 import tee2BackUrl from '../../assets/tee2-back.jpg';
 

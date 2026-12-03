@@ -1,7 +1,9 @@
 import React, { useState, useMemo } from 'react';
 import styled from 'styled-components';
-import frontImgUrl from '../assets/front.webp';
-import backImgUrl from '../assets/back.webp';
+import tee1BlackFrontUrl from '../assets/tee1-black-front.png';
+import tee1BlackBackUrl from '../assets/tee1-black-back.png';
+import tee1WhiteFrontUrl from '../assets/tee1-white-front.png';
+import tee1WhiteBackUrl from '../assets/tee1-white-back.jpg';
 import tee2FrontUrl from '../assets/tee2-front.jpg';
 import tee2BackUrl from '../assets/tee2-back.jpg';
 import { Product, ProductColorway } from '../data/content';
@@ -312,8 +314,10 @@ function resolveCardImage(
   if (key.startsWith('http') || key.startsWith('data:') || key.startsWith('/')) {
     return key;
   }
-  if (key === 'front') return frontImgUrl;
-  if (key === 'back') return backImgUrl;
+  if (key === 'front' || key === 'tee1-black-front') return tee1BlackFrontUrl;
+  if (key === 'back' || key === 'tee1-black-back') return tee1BlackBackUrl;
+  if (key === 'tee1-white-front') return tee1WhiteFrontUrl;
+  if (key === 'tee1-white-back') return tee1WhiteBackUrl;
   if (key === 'tee2-front') return tee2FrontUrl;
   if (key === 'tee2-back') return tee2BackUrl;
   return fallbackIsTee2
@@ -321,8 +325,8 @@ function resolveCardImage(
       ? tee2FrontUrl
       : tee2BackUrl
     : side === 'front'
-      ? frontImgUrl
-      : backImgUrl;
+      ? tee1BlackFrontUrl
+      : tee1BlackBackUrl;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({
