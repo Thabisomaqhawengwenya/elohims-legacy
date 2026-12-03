@@ -355,7 +355,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     product.name.toLowerCase().includes('lord') ||
     product.name.toLowerCase().includes("can't");
 
-  const [activeView, setActiveView] = useState<'front' | 'back'>(isTee2 ? 'back' : 'front');
+  const [activeView, setActiveView] = useState<'front' | 'back'>('front');
   const [selectedSize, setSelectedSize] = useState<string>('M');
   const [selectedColorId, setSelectedColorId] = useState<string>(
     colorways[0]?.id ?? ''
