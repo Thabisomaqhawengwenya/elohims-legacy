@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import styled from 'styled-components';
 import { ProductCard } from '../ProductCard';
 import { ArcCarousel } from '../ArcCarousel';
@@ -118,13 +118,65 @@ const LayoutSwitcher = styled.div`
   }
 `;
 
+const CategorizedStack = styled.div`
+  width: 100%;
+  max-width: 1280px;
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 52px;
+`;
+
+const CategoryBlock = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  .cat-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-light);
+
+    .cat-left {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+
+      h3 {
+        font-family: ${({ theme }) => theme.fonts.display};
+        font-size: clamp(1.5rem, 2.8vw, 2.2rem);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        margin: 0;
+        color: var(--text-primary);
+      }
+
+      span.count {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--text-muted);
+      }
+    }
+
+    span.cat-spec {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+
+      @media (max-width: 600px) {
+        display: none;
+      }
+    }
+  }
+`;
+
 const FlatGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 28px 24px;
   width: 100%;
-  max-width: 1280px;
-  margin-top: 28px;
 
   @media (min-width: 1180px) {
     grid-template-columns: repeat(4, 1fr);
@@ -139,6 +191,15 @@ const FlatGrid = styled.div`
   }
 `;
 
+function classifyCategory(p: Product): 'tees' | 'sweaters' | 'hoodies' | 'other' {
+  const cat = (p.category || '').toLowerCase();
+  const name = p.name.toLowerCase();
+  if (cat.includes('t-shirt') || cat.includes('tee') || name.includes('tee')) return 'tees';
+  if (cat.includes('sweater') || name.includes('sweater')) return 'sweaters';
+  if (cat.includes('hoodie') || name.includes('hoodie')) return 'hoodies';
+  return 'other';
+}
+
 export const ShopSection: React.FC<ShopSectionProps> = ({
   products,
   onAddToCart,
@@ -148,6 +209,21 @@ export const ShopSection: React.FC<ShopSectionProps> = ({
   onNavigateToMerch,
 }) => {
   const [layoutMode, setLayoutMode] = useState<'arc' | 'grid'>('arc');
+
+  const sections = useMemo(() => {
+    const groups = {
+      tees: products.filter((p) => classifyCategory(p) === 'tees'),
+      sweaters: products.filter((p) => classifyCategory(p) === 'sweaters'),
+      hoodies: products.filter((p) => classifyCategory(p) === 'hoodies'),
+      other: products.filter((p) => classifyCategory(p) === 'other'),
+    };
+    return [
+      { key: 'tees', title: 'T-Shirts', spec: '280 GSM Heavyweight Boxy Cotton', items: groups.tees },
+      { key: 'sweaters', title: 'Sweaters', spec: '380 GSM Heavy Fleece Crewnecks', items: groups.sweaters },
+      { key: 'hoodies', title: 'Hoodies', spec: '420 GSM French Terry Capsules', items: groups.hoodies },
+      { key: 'other', title: 'More Pieces', spec: 'Limited Studio Releases', items: groups.other },
+    ].filter((s) => s.items.length > 0);
+  }, [products]);
 
   return (
     <ShopContainer id="shop">
@@ -206,18 +282,34 @@ export const ShopSection: React.FC<ShopSectionProps> = ({
           onOpenWaitlist={onOpenWaitlist}
         />
       ) : (
-        <FlatGrid className="grid rv" id="grid">
-          {products.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              onAddToCart={onAddToCart}
-              onOpenLookbook={onOpenLookbook}
-              onOpenSizeGuide={onOpenSizeGuide}
-              onOpenWaitlist={onOpenWaitlist}
-            />
+        <CategorizedStack id="grid">
+          {sections.map((section) => (
+            <CategoryBlock key={section.key}>
+              <div className="cat-header">
+                <div className="cat-left">
+                  <h3>{section.title}</h3>
+                  <span className="count">
+                    {section.items.length} {section.items.length === 1 ? 'piece' : 'pieces'}
+                  </span>
+                </div>
+                <span className="cat-spec">{section.spec}</span>
+              </div>
+
+              <FlatGrid>
+                {section.items.map((product) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    onAddToCart={onAddToCart}
+                    onOpenLookbook={onOpenLookbook}
+                    onOpenSizeGuide={onOpenSizeGuide}
+                    onOpenWaitlist={onOpenWaitlist}
+                  />
+                ))}
+              </FlatGrid>
+            </CategoryBlock>
           ))}
-        </FlatGrid>
+        </CategorizedStack>
       )}
     </ShopContainer>
   );

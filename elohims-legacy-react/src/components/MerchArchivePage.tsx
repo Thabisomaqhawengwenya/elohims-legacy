@@ -200,7 +200,7 @@ const FilterRail = styled.div`
   border-top: 1px solid var(--border-light);
   border-bottom: 1px solid var(--border-light);
   padding: 14px 0;
-  margin-bottom: 36px;
+  margin-bottom: 44px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -282,6 +282,59 @@ const FilterRail = styled.div`
       &:hover:not(.active) {
         color: var(--text-primary);
         border-color: var(--border-medium);
+      }
+    }
+  }
+`;
+
+const CategoryStack = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+`;
+
+const CategorySection = styled.section`
+  min-height: auto;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+
+  .cat-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-light);
+
+    .cat-left {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+
+      h2 {
+        font-family: ${({ theme }) => theme.fonts.display};
+        font-size: clamp(1.6rem, 3vw, 2.35rem);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        margin: 0;
+        color: var(--text-primary);
+      }
+
+      span.count {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--text-muted);
+      }
+    }
+
+    span.cat-spec {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+
+      @media (max-width: 600px) {
+        display: none;
       }
     }
   }
@@ -386,6 +439,15 @@ const COLOR_FILTERS = [
   { id: 'earth-brown', name: 'Earth Brown', hex: '#4E3B2C' },
 ];
 
+function classifyCategory(p: Product): 'tees' | 'sweaters' | 'hoodies' | 'other' {
+  const cat = (p.category || '').toLowerCase();
+  const name = p.name.toLowerCase();
+  if (cat.includes('t-shirt') || cat.includes('tee') || name.includes('tee')) return 'tees';
+  if (cat.includes('sweater') || name.includes('sweater')) return 'sweaters';
+  if (cat.includes('hoodie') || name.includes('hoodie')) return 'hoodies';
+  return 'other';
+}
+
 export const MerchArchivePage: React.FC<MerchArchivePageProps> = ({
   products,
   onAddToCart,
@@ -402,48 +464,43 @@ export const MerchArchivePage: React.FC<MerchArchivePageProps> = ({
   const [selectedColor, setSelectedColor] = useState<string>('all');
 
   const counts = useMemo(() => {
-    const isTee = (p: Product) =>
-      p.category?.toLowerCase().includes('t-shirt') ||
-      p.category?.toLowerCase().includes('tee') ||
-      p.name.toLowerCase().includes('tee');
-    const isSweater = (p: Product) =>
-      p.category?.toLowerCase().includes('sweater') ||
-      p.name.toLowerCase().includes('sweater');
-    const isHoodie = (p: Product) =>
-      p.category?.toLowerCase().includes('hoodie') ||
-      p.name.toLowerCase().includes('hoodie');
-    const isInStock = (p: Product) => p.status === 'in_stock' || p.status === 'available';
-
     return {
       all: products.length,
-      tees: products.filter(isTee).length,
-      sweaters: products.filter(isSweater).length,
-      hoodies: products.filter(isHoodie).length,
-      instock: products.filter(isInStock).length,
+      tees: products.filter((p) => classifyCategory(p) === 'tees').length,
+      sweaters: products.filter((p) => classifyCategory(p) === 'sweaters').length,
+      hoodies: products.filter((p) => classifyCategory(p) === 'hoodies').length,
+      instock: products.filter((p) => p.status === 'in_stock' || p.status === 'available').length,
     };
   }, [products]);
 
   const filteredProducts = useMemo(() => {
     return products.filter((p) => {
+      const cat = classifyCategory(p);
       const catMatch =
         selectedFilter === 'all' ||
         (selectedFilter === 'instock' && (p.status === 'in_stock' || p.status === 'available')) ||
-        (selectedFilter === 'tees' &&
-          (p.category?.toLowerCase().includes('t-shirt') ||
-            p.category?.toLowerCase().includes('tee') ||
-            p.name.toLowerCase().includes('tee'))) ||
-        (selectedFilter === 'sweaters' &&
-          (p.category?.toLowerCase().includes('sweater') ||
-            p.name.toLowerCase().includes('sweater'))) ||
-        (selectedFilter === 'hoodies' &&
-          (p.category?.toLowerCase().includes('hoodie') ||
-            p.name.toLowerCase().includes('hoodie')));
+        selectedFilter === cat;
 
       if (!catMatch) return false;
       if (selectedColor === 'all') return true;
       return Boolean(p.colorways?.some((cw) => cw.id === selectedColor));
     });
   }, [products, selectedFilter, selectedColor]);
+
+  const sections = useMemo(() => {
+    const groups = {
+      tees: filteredProducts.filter((p) => classifyCategory(p) === 'tees'),
+      sweaters: filteredProducts.filter((p) => classifyCategory(p) === 'sweaters'),
+      hoodies: filteredProducts.filter((p) => classifyCategory(p) === 'hoodies'),
+      other: filteredProducts.filter((p) => classifyCategory(p) === 'other'),
+    };
+    return [
+      { key: 'tees', title: 'T-Shirts', spec: '280 GSM Heavyweight Boxy Cotton', items: groups.tees },
+      { key: 'sweaters', title: 'Sweaters', spec: '380 GSM Heavy Fleece Crewnecks', items: groups.sweaters },
+      { key: 'hoodies', title: 'Hoodies', spec: '420 GSM French Terry Capsules', items: groups.hoodies },
+      { key: 'other', title: 'More Pieces', spec: 'Limited Studio Releases', items: groups.other },
+    ].filter((s) => s.items.length > 0);
+  }, [filteredProducts]);
 
   return (
     <PageWrapper>
@@ -516,7 +573,7 @@ export const MerchArchivePage: React.FC<MerchArchivePageProps> = ({
               className={`tab-btn ${selectedFilter === 'tees' ? 'active' : ''}`}
               onClick={() => setSelectedFilter('tees')}
             >
-              Tees ({counts.tees})
+              T-Shirts ({counts.tees})
             </button>
             <button
               type="button"
@@ -557,19 +614,35 @@ export const MerchArchivePage: React.FC<MerchArchivePageProps> = ({
           </div>
         </FilterRail>
 
-        {filteredProducts.length > 0 ? (
-          <CatalogGrid>
-            {filteredProducts.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                onAddToCart={onAddToCart}
-                onOpenLookbook={onOpenLookbook}
-                onOpenSizeGuide={onOpenSizeGuide}
-                onOpenWaitlist={onOpenWaitlist}
-              />
+        {sections.length > 0 ? (
+          <CategoryStack>
+            {sections.map((section) => (
+              <CategorySection key={section.key} id={`cat-${section.key}`}>
+                <div className="cat-header">
+                  <div className="cat-left">
+                    <h2>{section.title}</h2>
+                    <span className="count">
+                      {section.items.length} {section.items.length === 1 ? 'piece' : 'pieces'}
+                    </span>
+                  </div>
+                  <span className="cat-spec">{section.spec}</span>
+                </div>
+
+                <CatalogGrid>
+                  {section.items.map((product) => (
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                      onAddToCart={onAddToCart}
+                      onOpenLookbook={onOpenLookbook}
+                      onOpenSizeGuide={onOpenSizeGuide}
+                      onOpenWaitlist={onOpenWaitlist}
+                    />
+                  ))}
+                </CatalogGrid>
+              </CategorySection>
             ))}
-          </CatalogGrid>
+          </CategoryStack>
         ) : (
           <EmptyFilterState>
             <p>No garments match that filter combination.</p>
