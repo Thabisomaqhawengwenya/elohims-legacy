@@ -237,54 +237,6 @@ const FilterRail = styled.div`
     }
   }
 
-  .color-filter-group {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-
-    span.lbl {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      font-weight: 500;
-      margin-right: 2px;
-    }
-
-    button.color-pill {
-      height: 28px;
-      padding: 0 10px;
-      border-radius: 9999px;
-      border: 1px solid var(--border-light);
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 0.72rem;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
-
-      span.dot {
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-        border: 1px solid rgba(255, 255, 255, 0.25);
-      }
-
-      &.active {
-        border-color: var(--text-primary);
-        color: var(--text-primary);
-        background: var(--size-btn-bg);
-        font-weight: 600;
-      }
-
-      &:hover:not(.active) {
-        color: var(--text-primary);
-        border-color: var(--border-medium);
-      }
-    }
-  }
 `;
 
 const CategoryStack = styled.div`
@@ -431,14 +383,6 @@ const ServiceStrip = styled.div`
   }
 `;
 
-const COLOR_FILTERS = [
-  { id: 'all', name: 'All', hex: '' },
-  { id: 'washed-black', name: 'Washed Black', hex: '#171719' },
-  { id: 'bone-white', name: 'Bone White', hex: '#EFECE6' },
-  { id: 'sand-beige', name: 'Sand Beige', hex: '#D3C3AE' },
-  { id: 'earth-brown', name: 'Earth Brown', hex: '#4E3B2C' },
-];
-
 function classifyCategory(p: Product): 'tees' | 'sweaters' | 'hoodies' | 'other' {
   const cat = (p.category || '').toLowerCase();
   const name = p.name.toLowerCase();
@@ -461,7 +405,6 @@ export const MerchArchivePage: React.FC<MerchArchivePageProps> = ({
   onToggleTheme,
 }) => {
   const [selectedFilter, setSelectedFilter] = useState<'all' | 'tees' | 'sweaters' | 'hoodies' | 'instock'>('all');
-  const [selectedColor, setSelectedColor] = useState<string>('all');
 
   const counts = useMemo(() => {
     return {
@@ -480,12 +423,9 @@ export const MerchArchivePage: React.FC<MerchArchivePageProps> = ({
         selectedFilter === 'all' ||
         (selectedFilter === 'instock' && (p.status === 'in_stock' || p.status === 'available')) ||
         selectedFilter === cat;
-
-      if (!catMatch) return false;
-      if (selectedColor === 'all') return true;
-      return Boolean(p.colorways?.some((cw) => cw.id === selectedColor));
+      return catMatch;
     });
-  }, [products, selectedFilter, selectedColor]);
+  }, [products, selectedFilter]);
 
   const sections = useMemo(() => {
     const groups = {
@@ -597,21 +537,6 @@ export const MerchArchivePage: React.FC<MerchArchivePageProps> = ({
               In Stock ({counts.instock})
             </button>
           </div>
-
-          <div className="color-filter-group">
-            <span className="lbl">Color:</span>
-            {COLOR_FILTERS.map((cf) => (
-              <button
-                key={cf.id}
-                type="button"
-                className={`color-pill ${selectedColor === cf.id ? 'active' : ''}`}
-                onClick={() => setSelectedColor(cf.id)}
-              >
-                {cf.hex && <span className="dot" style={{ backgroundColor: cf.hex }} />}
-                <span>{cf.name}</span>
-              </button>
-            ))}
-          </div>
         </FilterRail>
 
         {sections.length > 0 ? (
@@ -650,7 +575,6 @@ export const MerchArchivePage: React.FC<MerchArchivePageProps> = ({
               type="button"
               onClick={() => {
                 setSelectedFilter('all');
-                setSelectedColor('all');
               }}
             >
               Reset filters
