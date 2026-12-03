@@ -171,9 +171,11 @@ export const STORE_DATA = {
         },
         {
           id: 'bone-white',
-          name: 'Bone White',
-          hex: '#EFECE6',
-          status: 'soon',
+          name: 'White',
+          hex: '#F5F5F5',
+          frontImage: 'tee2-white-front',
+          backImage: 'tee2-white-back',
+          status: 'in_stock',
         },
         {
           id: 'sand-beige',

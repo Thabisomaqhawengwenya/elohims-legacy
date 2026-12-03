@@ -8,6 +8,8 @@ import tee1BeigeFrontUrl from '../assets/tee1-beige-front.jpg';
 import tee1BeigeBackUrl from '../assets/tee1-beige-back.jpg';
 import tee2FrontUrl from '../assets/tee2-front.jpg';
 import tee2BackUrl from '../assets/tee2-back.jpg';
+import tee2WhiteFrontUrl from '../assets/tee2-white-front.jpg';
+import tee2WhiteBackUrl from '../assets/tee2-white-back.jpg';
 import { Product, ProductColorway } from '../data/content';
 
 interface ProductCardProps {
@@ -324,6 +326,8 @@ function resolveCardImage(
   if (key === 'tee1-beige-back') return tee1BeigeBackUrl;
   if (key === 'tee2-front') return tee2FrontUrl;
   if (key === 'tee2-back') return tee2BackUrl;
+  if (key === 'tee2-white-front') return tee2WhiteFrontUrl;
+  if (key === 'tee2-white-back') return tee2WhiteBackUrl;
   return fallbackIsTee2
     ? side === 'front'
       ? tee2FrontUrl

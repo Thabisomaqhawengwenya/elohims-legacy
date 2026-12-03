@@ -17,7 +17,7 @@ const CursorElement = styled.div<{ $visible: boolean }>`
   box-shadow:
     0 0 0 6px ${({ theme }) => theme.colors.cursorInner},
     0 0 24px 6px ${({ theme }) => theme.colors.cursorOuter};
-  z-index: 99;
+  z-index: 99999;
   pointer-events: none;
   display: ${({ $visible }) => ($visible ? 'block' : 'none')};
   will-change: transform;
