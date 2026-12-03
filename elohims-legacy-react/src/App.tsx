@@ -9,7 +9,6 @@ const Scene = lazy(() =>
   import('./components/Scene').then((m) => ({ default: m.Scene }))
 );
 import { Loader } from './components/Loader';
-import { PromoBanner } from './components/PromoBanner';
 import { HeroSection } from './components/sections/HeroSection';
 import { StatementSection } from './components/sections/StatementSection';
 import { BackPrintSection } from './components/sections/BackPrintSection';
@@ -210,11 +209,6 @@ export const App: React.FC = () => {
         </>
       ) : (
         <>
-          <PromoBanner
-            promotion={promotion}
-            onAdminClick={() => navigateToView('admin')}
-            onMerchClick={() => navigateToView('merch')}
-          />
           <Navbar
             brandName={STORE_DATA.brand.name}
             cartCount={itemCount}
@@ -222,6 +216,7 @@ export const App: React.FC = () => {
             isLight={themeMode === 'light'}
             onToggleTheme={handleToggleTheme}
             onAdminClick={() => navigateToView('admin')}
+            onMerchClick={() => navigateToView('merch')}
           />
           <main>
             <HeroSection

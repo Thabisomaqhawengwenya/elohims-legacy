@@ -13,7 +13,7 @@ interface NavbarProps {
 
 const HeaderWrapper = styled.header<{ $isScrolled: boolean }>`
   position: fixed;
-  top: ${({ $isScrolled }) => ($isScrolled ? '10px' : '38px')};
+  top: ${({ $isScrolled }) => ($isScrolled ? '10px' : '12px')};
   left: 0;
   right: 0;
   margin: 0 auto;
