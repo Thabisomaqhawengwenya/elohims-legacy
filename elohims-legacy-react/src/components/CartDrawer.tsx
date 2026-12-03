@@ -3,6 +3,7 @@ import styled, { keyframes } from 'styled-components';
 import { CartItem } from '../hooks/useCart';
 import tee1BlackFrontUrl from '../assets/tee1-black-front.png';
 import tee1WhiteFrontUrl from '../assets/tee1-white-front.png';
+import tee1BeigeFrontUrl from '../assets/tee1-beige-front.jpg';
 import tee2FrontUrl from '../assets/tee2-front.jpg';
 
 interface CartDrawerProps {
@@ -536,11 +537,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 item.name.toLowerCase().includes('lord') ||
                 item.name.toLowerCase().includes("can't");
               const isWhite = item.name.toLowerCase().includes('white');
+              const isBeige = item.name.toLowerCase().includes('beige');
               const itemThumb = isTee2
                 ? tee2FrontUrl
-                : isWhite
-                  ? tee1WhiteFrontUrl
-                  : tee1BlackFrontUrl;
+                : isBeige
+                  ? tee1BeigeFrontUrl
+                  : isWhite
+                    ? tee1WhiteFrontUrl
+                    : tee1BlackFrontUrl;
 
               return (
                 <CartItemRow key={`${item.name}-${item.size}`}>

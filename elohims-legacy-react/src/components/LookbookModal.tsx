@@ -4,6 +4,8 @@ import tee1BlackFrontUrl from '../assets/tee1-black-front.png';
 import tee1BlackBackUrl from '../assets/tee1-black-back.png';
 import tee1WhiteFrontUrl from '../assets/tee1-white-front.png';
 import tee1WhiteBackUrl from '../assets/tee1-white-back.jpg';
+import tee1BeigeFrontUrl from '../assets/tee1-beige-front.jpg';
+import tee1BeigeBackUrl from '../assets/tee1-beige-back.jpg';
 import tee2FrontUrl from '../assets/tee2-front.jpg';
 import tee2BackUrl from '../assets/tee2-back.jpg';
 import { Product, ProductColorway, STORE_DATA } from '../data/content';
@@ -574,6 +576,8 @@ function resolveImageAsset(
   if (key === 'back' || key === 'tee1-black-back') return tee1BlackBackUrl;
   if (key === 'tee1-white-front') return tee1WhiteFrontUrl;
   if (key === 'tee1-white-back') return tee1WhiteBackUrl;
+  if (key === 'tee1-beige-front') return tee1BeigeFrontUrl;
+  if (key === 'tee1-beige-back') return tee1BeigeBackUrl;
   if (key === 'tee2-front') return tee2FrontUrl;
   if (key === 'tee2-back') return tee2BackUrl;
   return fallbackIsTee2

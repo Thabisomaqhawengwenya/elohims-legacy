@@ -132,7 +132,9 @@ export const STORE_DATA = {
           id: 'sand-beige',
           name: 'Sand Beige',
           hex: '#D3C3AE',
-          status: 'soon',
+          frontImage: 'tee1-beige-front',
+          backImage: 'tee1-beige-back',
+          status: 'in_stock',
         },
         {
           id: 'earth-brown',
