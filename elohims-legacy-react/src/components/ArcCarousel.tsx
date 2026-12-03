@@ -157,23 +157,18 @@ export const ArcCarousel: React.FC<ArcCarouselProps> = ({
   const animFrameRef = useRef<number | null>(null);
   const hasMovedRef = useRef<boolean>(false);
 
-  // Virtual looping items so carousel is full
+  // Virtual looping items so the circular arch stays dense and cards sit close together
   const displayItems = useMemo(() => {
-    if (products.length <= 2) {
-      return [
-        ...products.map((p, i) => ({ ...p, virtualKey: `${p.id}-0-${i}` })),
-        ...products.map((p, i) => ({ ...p, virtualKey: `${p.id}-1-${i}` })),
-        ...products.map((p, i) => ({ ...p, virtualKey: `${p.id}-2-${i}` })),
-        ...products.map((p, i) => ({ ...p, virtualKey: `${p.id}-3-${i}` })),
-      ];
+    if (products.length === 0) return [];
+    const targetSlots = 16;
+    const repeats = Math.max(1, Math.ceil(targetSlots / products.length));
+    const list: (Product & { virtualKey: string })[] = [];
+    for (let r = 0; r < repeats; r++) {
+      products.forEach((p, i) => {
+        list.push({ ...p, virtualKey: `${p.id}-${r}-${i}` });
+      });
     }
-    if (products.length <= 4) {
-      return [
-        ...products.map((p, i) => ({ ...p, virtualKey: `${p.id}-0-${i}` })),
-        ...products.map((p, i) => ({ ...p, virtualKey: `${p.id}-1-${i}` })),
-      ];
-    }
-    return products.map((p, i) => ({ ...p, virtualKey: `${p.id}-${i}` }));
+    return list;
   }, [products]);
 
   const numItems = displayItems.length || 1;
@@ -310,8 +305,8 @@ export const ArcCarousel: React.FC<ArcCarouselProps> = ({
   const rawIdx = Math.round(-angleOffset / ANGLE_STEP);
   const activeNormalizedIdx = ((rawIdx % products.length) + products.length) % products.length;
 
-  // Arc Radius
-  const RADIUS = 1100;
+  // Arc Radius tuned so adjacent cards sit ~55px apart along the convex arch
+  const RADIUS = 960;
 
   return (
     <CarouselContainer onWheel={handleWheel}>
@@ -335,12 +330,12 @@ export const ArcCarousel: React.FC<ArcCarouselProps> = ({
           // y = RADIUS * (1 - cos(theta))  --> apex is at y=0, sides dip downwards
           const x = RADIUS * Math.sin(theta);
           const y = RADIUS * (1 - Math.cos(theta));
-          const rotZ = theta * (180 / Math.PI) * 0.92; // Tangential tilt
-          const scale = Math.max(0.78, 1 - Math.abs(theta) * 0.28);
+          const rotZ = theta * (180 / Math.PI) * 0.78; // Subtle tangential tilt
+          const scale = Math.max(0.8, 1 - Math.abs(theta) * 0.22);
           const zIndex = Math.round(100 - Math.abs(theta) * 50);
 
           // Visibility dropoff for items outside the visible screen arch
-          const opacity = Math.max(0, 1 - Math.pow(Math.abs(theta) / (ANGLE_STEP * 2.6), 2.2));
+          const opacity = Math.max(0, 1 - Math.pow(Math.abs(theta) / (ANGLE_STEP * 3.1), 2.4));
           const isCenter = Math.abs(theta) < ANGLE_STEP * 0.45;
 
           return (
