@@ -19,42 +19,65 @@ const fadeIn = keyframes`
   to { opacity: 1; }
 `;
 
-const slideIn = keyframes`
-  from { transform: translateX(100%); }
-  to { transform: translateX(0); }
+const floatIn = keyframes`
+  from {
+    opacity: 0;
+    transform: translateX(24px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
 `;
 
 const Overlay = styled.div<{ $isOpen: boolean }>`
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   z-index: 1000;
   display: ${({ $isOpen }) => ($isOpen ? 'flex' : 'none')};
   justify-content: flex-end;
-  animation: ${fadeIn} 0.25s ease-out;
+  align-items: center;
+  padding: 20px;
+  animation: ${fadeIn} 0.22s ease-out;
+
+  @media (max-width: 600px) {
+    padding: 10px;
+    align-items: flex-end;
+  }
 `;
 
-const DrawerContent = styled.div`
+/* Floating Frosted-Glass Card inspired by Pinterest reference (minus 3D model) */
+const DrawerCard = styled.div`
   width: 100%;
-  max-width: 440px;
-  height: 100%;
-  background: var(--card-bg);
-  border-left: 1px solid var(--border-medium);
-  box-shadow: -10px 0 40px rgba(0, 0, 0, 0.35);
+  max-width: 410px;
+  max-height: calc(100vh - 40px);
+  background: var(--nav-bg);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--border-medium);
+  border-radius: 26px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.38);
   display: flex;
   flex-direction: column;
   color: var(--text-primary);
-  animation: ${slideIn} 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: ${floatIn} 0.28s cubic-bezier(0.16, 1, 0.3, 1);
   overflow: hidden;
+
+  @media (max-width: 600px) {
+    max-width: 100%;
+    max-height: 88vh;
+    border-radius: 24px;
+  }
 `;
 
 const Header = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 22px 24px;
+  padding: 22px 26px 16px;
   border-bottom: 1px solid var(--border-light);
 
   .title-group {
@@ -64,39 +87,39 @@ const Header = styled.div`
 
     h3 {
       font-family: ${({ theme }) => theme.fonts.display};
-      font-size: 1.25rem;
-      letter-spacing: 0.08em;
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
       margin: 0;
       color: var(--text-primary);
     }
 
     span.count {
-      font-family: ${({ theme }) => theme.fonts.display};
-      font-size: 0.85rem;
-      color: var(--gold);
-      font-weight: 600;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 500;
     }
   }
 
   button.close-btn {
     background: transparent;
-    border: 1px solid var(--border-medium);
+    border: 1px solid var(--border-light);
     color: var(--text-muted);
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    font-size: 1rem;
+    font-size: 0.85rem;
     transition: all 0.2s ease;
 
     &:hover {
       color: var(--text-primary);
-      border-color: var(--text-primary);
-      transform: rotate(90deg);
+      border-color: var(--border-medium);
+      background: var(--size-btn-bg);
     }
   }
 `;
@@ -104,10 +127,9 @@ const Header = styled.div`
 const ItemsBody = styled.div`
   flex: 1;
   overflow-y: auto;
-  padding: 20px 24px;
+  padding: 8px 26px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
 
   &::-webkit-scrollbar {
     width: 4px;
@@ -123,26 +145,12 @@ const EmptyState = styled.div`
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 100%;
   text-align: center;
-  padding: 40px 20px;
-
-  .empty-icon {
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    border: 1px dashed var(--border-medium);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 20px;
-    color: var(--text-muted);
-    font-size: 1.2rem;
-  }
+  padding: 48px 16px;
 
   h4 {
     font-family: ${({ theme }) => theme.fonts.display};
-    font-size: 1.1rem;
+    font-size: 1rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     margin-bottom: 8px;
@@ -150,53 +158,47 @@ const EmptyState = styled.div`
   }
 
   p {
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     color: var(--text-muted);
     line-height: 1.5;
-    max-width: 260px;
+    max-width: 240px;
     margin-bottom: 24px;
   }
 
   button.browse-btn {
     border: 1px solid var(--border-medium);
-    background: transparent;
-    color: var(--text-primary);
-    padding: 12px 28px;
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-text);
+    padding: 11px 26px;
     border-radius: 9999px;
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: transform 0.2s ease, opacity 0.2s ease;
 
     &:hover {
-      background: var(--btn-primary-bg);
-      color: var(--btn-primary-text);
-      border-color: var(--btn-primary-bg);
-      transform: scale(1.02);
+      transform: scale(1.03);
     }
   }
 `;
 
 const CartItemRow = styled.div`
   display: flex;
-  gap: 16px;
-  padding: 14px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-light);
-  border-radius: 14px;
-  transition: border-color 0.2s ease;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border-light);
 
-  &:hover {
-    border-color: var(--border-medium);
+  &:last-child {
+    border-bottom: none;
   }
 
   .item-thumb {
-    width: 74px;
-    height: 74px;
-    border-radius: 10px;
-    background: radial-gradient(circle at 50% 50%, #d8dade 0%, #b8bcc3 100%);
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
+    background: radial-gradient(circle at 50% 50%, #e4e6ea 0%, #c6cad1 100%);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -204,10 +206,10 @@ const CartItemRow = styled.div`
     flex-shrink: 0;
 
     img {
-      width: 85%;
-      height: 85%;
+      width: 84%;
+      height: 84%;
       object-fit: contain;
-      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.25));
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.2));
     }
   }
 
@@ -216,8 +218,9 @@ const CartItemRow = styled.div`
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    min-width: 0;
 
-    .item-header {
+    .item-top {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
@@ -225,43 +228,20 @@ const CartItemRow = styled.div`
 
       h5 {
         font-family: ${({ theme }) => theme.fonts.display};
-        font-size: 0.95rem;
-        letter-spacing: 0.04em;
+        font-size: 0.88rem;
+        letter-spacing: 0.03em;
         text-transform: uppercase;
         margin: 0;
         color: var(--text-primary);
+        line-height: 1.3;
       }
 
-      button.remove-btn {
-        background: transparent;
-        border: none;
-        color: var(--text-muted);
-        cursor: pointer;
-        padding: 2px 4px;
-        font-size: 0.75rem;
-        transition: color 0.2s;
-
-        &:hover {
-          color: #ef4444;
-        }
-      }
-    }
-
-    .size-tag {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      margin-top: 4px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-
-      span.size-val {
-        background: var(--card-bg);
-        border: 1px solid var(--border-medium);
-        padding: 2px 8px;
-        border-radius: 9999px;
+      span.price {
+        font-family: ${({ theme }) => theme.fonts.display};
+        font-size: 0.92rem;
         font-weight: 700;
         color: var(--text-primary);
+        flex-shrink: 0;
       }
     }
 
@@ -271,44 +251,60 @@ const CartItemRow = styled.div`
       align-items: center;
       margin-top: 10px;
 
-      .price {
-        font-family: ${({ theme }) => theme.fonts.display};
-        font-size: 1rem;
-        font-weight: 600;
-        color: var(--gold);
+      .meta-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.76rem;
+        color: var(--text-muted);
+
+        button.remove-btn {
+          background: transparent;
+          border: none;
+          color: var(--text-muted);
+          cursor: pointer;
+          padding: 0;
+          font-size: 0.72rem;
+          text-decoration: underline;
+          text-underline-offset: 2px;
+          transition: color 0.15s;
+
+          &:hover {
+            color: #ef4444;
+          }
+        }
       }
 
       .qty-control {
-        display: flex;
+        display: inline-flex;
         align-items: center;
         gap: 8px;
-        background: var(--card-bg);
         border: 1px solid var(--border-medium);
         border-radius: 9999px;
-        padding: 2px 8px;
+        padding: 2px 9px;
+        height: 26px;
 
         button {
           background: transparent;
           border: none;
           color: var(--text-primary);
-          font-weight: 700;
-          font-size: 0.9rem;
+          font-weight: 600;
+          font-size: 0.85rem;
           cursor: pointer;
-          width: 18px;
-          height: 18px;
+          padding: 0 2px;
           display: flex;
           align-items: center;
           justify-content: center;
-          transition: transform 0.15s;
+          transition: opacity 0.15s;
 
           &:hover {
-            transform: scale(1.2);
+            opacity: 0.65;
           }
         }
 
         span.qty {
           font-family: ${({ theme }) => theme.fonts.display};
-          font-size: 0.8rem;
+          font-size: 0.76rem;
           min-width: 14px;
           text-align: center;
         }
@@ -317,88 +313,55 @@ const CartItemRow = styled.div`
   }
 `;
 
-const TrustSection = styled.div`
-  background: var(--bg-surface);
+const OptionsSection = styled.div`
+  padding: 14px 26px;
   border-top: 1px solid var(--border-light);
-  border-bottom: 1px solid var(--border-light);
-  padding: 16px 24px;
   display: flex;
   flex-direction: column;
   gap: 12px;
 
-  .trust-header {
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-  }
-
-  .trust-badges {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+  .option-group {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     gap: 10px;
 
-    .badge-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border-light);
-      border-radius: 10px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-
-      span.label {
-        font-size: 0.72rem;
-        font-weight: 600;
-        color: var(--text-primary);
-      }
-
-      span.desc {
-        font-size: 0.65rem;
-        color: var(--text-muted);
-        line-height: 1.3;
-      }
-    }
-  }
-
-  .quick-options {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-top: 4px;
-
-    label {
-      font-size: 0.68rem;
+    span.opt-label {
+      font-size: 0.72rem;
+      font-weight: 600;
       color: var(--text-muted);
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
+      flex-shrink: 0;
     }
 
     .chip-row {
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
+      justify-content: flex-end;
 
       button.chip {
-        background: var(--card-bg);
-        border: 1px solid var(--border-medium);
-        color: var(--text-primary);
-        font-size: 0.7rem;
-        padding: 5px 10px;
+        background: transparent;
+        border: 1px solid var(--border-light);
+        color: var(--text-muted);
+        font-size: 0.72rem;
+        font-weight: 500;
+        padding: 4px 10px;
         border-radius: 9999px;
         cursor: pointer;
-        transition: all 0.2s;
+        transition: all 0.18s ease;
 
         &.active {
-          background: var(--text-primary);
-          color: var(--bg);
-          border-color: var(--text-primary);
-          font-weight: 700;
+          background: var(--btn-primary-bg);
+          color: var(--btn-primary-text);
+          border-color: var(--btn-primary-bg);
+          font-weight: 600;
         }
 
         &:hover:not(.active) {
-          border-color: var(--text-primary);
+          color: var(--text-primary);
+          border-color: var(--border-medium);
         }
       }
     }
@@ -406,8 +369,7 @@ const TrustSection = styled.div`
 `;
 
 const Footer = styled.div`
-  padding: 20px 24px;
-  background: var(--card-bg);
+  padding: 18px 26px 24px;
   border-top: 1px solid var(--border-light);
   display: flex;
   flex-direction: column;
@@ -419,17 +381,52 @@ const Footer = styled.div`
     align-items: baseline;
 
     span.lbl {
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--text-muted);
+      font-weight: 600;
     }
 
     span.val {
       font-family: ${({ theme }) => theme.fonts.display};
-      font-size: 1.4rem;
+      font-size: 1.25rem;
       font-weight: 700;
       color: var(--text-primary);
+    }
+  }
+
+  button.checkout-btn {
+    width: 100%;
+    height: 48px;
+    border-radius: 9999px;
+    border: none;
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-text);
+    font-weight: 700;
+    font-size: 0.84rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+
+    &:hover {
+      transform: scale(1.015);
+      opacity: 0.92;
+    }
+
+    &:active {
+      transform: scale(0.985);
+    }
+
+    svg {
+      width: 17px;
+      height: 17px;
+      fill: currentColor;
     }
   }
 
@@ -437,49 +434,21 @@ const Footer = styled.div`
     font-size: 0.72rem;
     color: var(--text-muted);
     text-align: center;
-    line-height: 1.4;
-  }
-
-  button.checkout-btn {
-    width: 100%;
-    height: 52px;
-    border-radius: 9999px;
-    border: none;
-    background: #25d366; /* WhatsApp Brand Accent for Trust */
-    color: #ffffff;
-    font-weight: 700;
-    font-size: 0.9rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    box-shadow: 0 4px 18px rgba(37, 211, 102, 0.35);
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-
-    &:hover {
-      transform: scale(1.02);
-      box-shadow: 0 6px 24px rgba(37, 211, 102, 0.5);
-      background: #20bd5a;
-    }
-
-    &:disabled {
-      background: var(--border-medium);
-      color: var(--text-muted);
-      cursor: not-allowed;
-      box-shadow: none;
-      transform: none;
-    }
-
-    svg {
-      width: 20px;
-      height: 20px;
-      fill: currentColor;
-    }
+    margin: 0;
   }
 `;
+
+const DELIVERY_OPTIONS = [
+  { label: 'Harare', value: 'Harare (Same-day)' },
+  { label: 'Bulawayo', value: 'Bulawayo (Swift)' },
+  { label: 'Nationwide', value: 'Nationwide Zim' },
+];
+
+const PAYMENT_OPTIONS = [
+  { label: 'EcoCash', value: 'EcoCash USD' },
+  { label: 'InnBucks', value: 'InnBucks' },
+  { label: 'Cash', value: 'Cash on Delivery' },
+];
 
 export const CartDrawer: React.FC<CartDrawerProps> = ({
   isOpen,
@@ -493,7 +462,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const [selectedCity, setSelectedCity] = useState<string>('Harare (Same-day)');
   const [selectedPayment, setSelectedPayment] = useState<string>('EcoCash USD');
 
-  // Handle ESC key to close
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && isOpen) {
@@ -504,7 +472,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  // Lock body scroll when open
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
@@ -516,17 +483,16 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     };
   }, [isOpen]);
 
-  const cities = ['Harare (Same-day)', 'Bulawayo (Swift)', 'Nationwide Zim'];
-  const paymentMethods = ['EcoCash USD', 'InnBucks', 'Cash on Delivery'];
+  const totalCount = items.reduce((s, i) => s + i.quantity, 0);
 
   return (
     <Overlay $isOpen={isOpen} onClick={onClose} role="dialog" aria-modal="true">
-      <DrawerContent onClick={(e) => e.stopPropagation()}>
+      <DrawerCard onClick={(e) => e.stopPropagation()}>
         <Header>
           <div className="title-group">
-            <h3>Cart</h3>
+            <h3>Bag</h3>
             <span className="count">
-              [{items.reduce((s, i) => s + i.quantity, 0)}]
+              {totalCount} {totalCount === 1 ? 'item' : 'items'}
             </span>
           </div>
           <button
@@ -542,11 +508,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         <ItemsBody>
           {items.length === 0 ? (
             <EmptyState>
-              <div className="empty-icon">00</div>
-              <h4>Your Cart Is Empty</h4>
+              <h4>Your Bag Is Empty</h4>
               <p>
-                Faith you can wear. Select your size on the Directed by Elohim
-                Tee to begin your order.
+                Select your size on any tee to begin your order.
               </p>
               <button
                 type="button"
@@ -575,46 +539,45 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     <img src={itemThumb} alt={item.name} />
                   </div>
                   <div className="item-info">
-                  <div className="item-header">
-                    <h5>{item.name}</h5>
-                    <button
-                      type="button"
-                      className="remove-btn"
-                      onClick={() => onRemoveItem(item.name, item.size)}
-                      title="Remove item"
-                    >
-                      Remove
-                    </button>
-                  </div>
-                  <div className="size-tag">
-                    Size: <span className="size-val">{item.size}</span>
-                  </div>
-                  <div className="item-bottom">
-                    <span className="price">${item.price * item.quantity}</span>
-                    <div className="qty-control">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onUpdateQuantity(item.name, item.size, -1)
-                        }
-                        aria-label="Decrease quantity"
-                      >
-                        –
-                      </button>
-                      <span className="qty">{item.quantity}</span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onUpdateQuantity(item.name, item.size, 1)
-                        }
-                        aria-label="Increase quantity"
-                      >
-                        +
-                      </button>
+                    <div className="item-top">
+                      <h5>{item.name}</h5>
+                      <span className="price">${item.price * item.quantity}</span>
+                    </div>
+                    <div className="item-bottom">
+                      <div className="meta-left">
+                        <span>Size {item.size}</span>
+                        <button
+                          type="button"
+                          className="remove-btn"
+                          onClick={() => onRemoveItem(item.name, item.size)}
+                        >
+                          Remove
+                        </button>
+                      </div>
+                      <div className="qty-control">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onUpdateQuantity(item.name, item.size, -1)
+                          }
+                          aria-label="Decrease quantity"
+                        >
+                          –
+                        </button>
+                        <span className="qty">{item.quantity}</span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onUpdateQuantity(item.name, item.size, 1)
+                          }
+                          aria-label="Increase quantity"
+                        >
+                          +
+                        </button>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </CartItemRow>
+                </CartItemRow>
               );
             })
           )}
@@ -622,65 +585,45 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
         {items.length > 0 && (
           <>
-            <TrustSection>
-              <span className="trust-header">Zimbabwe Delivery & Payment</span>
-              <div className="trust-badges">
-                <div className="badge-card">
-                  <span className="label">⚡ Verified Payments</span>
-                  <span className="desc">
-                    EcoCash USD · InnBucks · USD Cash on Delivery
-                  </span>
-                </div>
-                <div className="badge-card">
-                  <span className="label">🚚 Fast Dispatch</span>
-                  <span className="desc">
-                    Harare same-day or Swift / Courier Connect
-                  </span>
-                </div>
-              </div>
-
-              <div className="quick-options">
-                <label>Select Delivery Area</label>
+            <OptionsSection>
+              <div className="option-group">
+                <span className="opt-label">Delivery</span>
                 <div className="chip-row">
-                  {cities.map((city) => (
+                  {DELIVERY_OPTIONS.map((city) => (
                     <button
-                      key={city}
+                      key={city.value}
                       type="button"
-                      className={`chip ${selectedCity === city ? 'active' : ''}`}
-                      onClick={() => setSelectedCity(city)}
+                      className={`chip ${selectedCity === city.value ? 'active' : ''}`}
+                      onClick={() => setSelectedCity(city.value)}
                     >
-                      {city}
+                      {city.label}
                     </button>
                   ))}
                 </div>
               </div>
 
-              <div className="quick-options">
-                <label>Payment Preference</label>
+              <div className="option-group">
+                <span className="opt-label">Payment</span>
                 <div className="chip-row">
-                  {paymentMethods.map((pm) => (
+                  {PAYMENT_OPTIONS.map((pm) => (
                     <button
-                      key={pm}
+                      key={pm.value}
                       type="button"
-                      className={`chip ${selectedPayment === pm ? 'active' : ''}`}
-                      onClick={() => setSelectedPayment(pm)}
+                      className={`chip ${selectedPayment === pm.value ? 'active' : ''}`}
+                      onClick={() => setSelectedPayment(pm.value)}
                     >
-                      {pm}
+                      {pm.label}
                     </button>
                   ))}
                 </div>
               </div>
-            </TrustSection>
+            </OptionsSection>
 
             <Footer>
               <div className="summary-row">
                 <span className="lbl">Total</span>
                 <span className="val">${subtotal} USD</span>
               </div>
-              <p className="dispatch-note">
-                Orders are confirmed directly with our Harare dispatch desk on
-                WhatsApp.
-              </p>
               <button
                 type="button"
                 className="checkout-btn"
@@ -696,10 +639,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 </svg>
                 Order via WhatsApp · ${subtotal}
               </button>
+              <p className="dispatch-note">
+                Harare same-day dispatch · EcoCash, InnBucks & USD Cash
+              </p>
             </Footer>
           </>
         )}
-      </DrawerContent>
+      </DrawerCard>
     </Overlay>
   );
 };
