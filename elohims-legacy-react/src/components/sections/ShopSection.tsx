@@ -24,51 +24,92 @@ const ShopContainer = styled.section`
   .header-group {
     width: 100%;
     max-width: 1280px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
 
     .header-row {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
       flex-wrap: wrap;
-      gap: 16px;
+      gap: 20px;
+
+      .title-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+
+        p.sub {
+          margin: 0;
+          font-size: 0.88rem;
+          color: var(--text-muted);
+          line-height: 1.45;
+        }
+      }
 
       .actions-cluster {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 10px;
         flex-wrap: wrap;
       }
     }
   }
 `;
 
+const ViewAllMerchButton = styled.button`
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  border: 1px solid var(--border-medium);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+
+  &:hover {
+    background: var(--size-btn-bg);
+    border-color: var(--text-primary);
+    transform: translateY(-1px);
+  }
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+`;
+
 const LayoutSwitcher = styled.div`
   display: inline-flex;
-  background: var(--bg-surface);
-  border: 1.5px solid var(--border-medium);
-  border-radius: 9999px;
+  align-items: center;
+  height: 36px;
   padding: 3px;
-  gap: 3px;
+  background: var(--size-btn-bg);
+  border: 1px solid var(--border-medium);
+  border-radius: 9999px;
+  gap: 2px;
 
   button {
-    background: transparent;
-    border: none;
-    font-family: ${({ theme }) => theme.fonts.display};
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    padding: 6px 14px;
+    height: 28px;
+    padding: 0 14px;
     border-radius: 9999px;
+    border: none;
+    background: transparent;
     color: var(--text-muted);
+    font-size: 0.74rem;
+    font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background 0.18s ease, color 0.18s ease;
 
     &.active {
       background: var(--btn-primary-bg);
       color: var(--btn-primary-text);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      font-weight: 700;
     }
 
     &:hover:not(.active) {
@@ -77,42 +118,13 @@ const LayoutSwitcher = styled.div`
   }
 `;
 
-const ViewAllMerchButton = styled.button`
-  background: #d79872;
-  color: #ffffff;
-  border: none;
-  font-family: ${({ theme }) => theme.fonts.display};
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 8px 18px;
-  border-radius: 9999px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 4px 14px rgba(215, 152, 114, 0.35);
-
-  &:hover {
-    background: #c88962;
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(215, 152, 114, 0.45);
-  }
-
-  &:active {
-    transform: scale(0.96);
-  }
-`;
-
 const FlatGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 26px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 28px 24px;
   width: 100%;
   max-width: 1280px;
-  margin-top: 24px;
+  margin-top: 28px;
 
   @media (min-width: 1180px) {
     grid-template-columns: repeat(4, 1fr);
@@ -124,50 +136,6 @@ const FlatGrid = styled.div`
 
   @media (max-width: 639px) {
     grid-template-columns: 1fr;
-  }
-`;
-
-const ArchiveCallout = styled.div`
-  width: 100%;
-  max-width: 860px;
-  margin-top: 40px;
-  background: rgba(15, 17, 23, 0.75);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 24px;
-  padding: 20px 28px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-
-  .lead {
-    font-size: 0.88rem;
-    color: var(--text-secondary);
-    font-weight: 500;
-  }
-
-  button.explore-btn {
-    background: var(--bg-surface);
-    border: 1.5px solid var(--border-medium);
-    color: var(--text-primary);
-    font-family: ${({ theme }) => theme.fonts.display};
-    font-size: 0.76rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    padding: 8px 18px;
-    border-radius: 9999px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-
-    &:hover {
-      background: #d79872;
-      color: #ffffff;
-      border-color: #d79872;
-      transform: translateY(-2px);
-    }
   }
 `;
 
@@ -185,37 +153,44 @@ export const ShopSection: React.FC<ShopSectionProps> = ({
     <ShopContainer id="shop">
       <div className="header-group rv">
         <div className="header-row">
-          <h2 className="d" style={{ fontSize: 'clamp(3rem, 7vw, 6.5rem)', margin: 0 }}>
-            Shop <span className="o">all</span>
-          </h2>
+          <div className="title-stack">
+            <h2 className="d" style={{ fontSize: 'clamp(3rem, 7vw, 6.2rem)', margin: 0 }}>
+              Shop <span className="o">all</span>
+            </h2>
+            <p className="sub">
+              Heavyweight 280 GSM cotton. Harare same-day dispatch.
+            </p>
+          </div>
 
           <div className="actions-cluster">
             {onNavigateToMerch && (
               <ViewAllMerchButton
                 type="button"
                 onClick={onNavigateToMerch}
-                title="View All Merch on Dedicated Page"
+                title="View all merchandise archive"
               >
-                All Merch ({products.length}) →
+                <span>All Merch ({products.length})</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
               </ViewAllMerchButton>
             )}
 
-            <LayoutSwitcher>
+            <LayoutSwitcher role="group" aria-label="Shop layout mode">
               <button
                 type="button"
                 className={layoutMode === 'arc' ? 'active' : ''}
                 onClick={() => setLayoutMode('arc')}
-                title="Interactive Curved Arc Carousel"
               >
-                Arc Carousel
+                Arc
               </button>
               <button
                 type="button"
                 className={layoutMode === 'grid' ? 'active' : ''}
                 onClick={() => setLayoutMode('grid')}
-                title="Standard Flat Grid View"
               >
-                Grid View
+                Grid
               </button>
             </LayoutSwitcher>
           </div>
@@ -243,19 +218,6 @@ export const ShopSection: React.FC<ShopSectionProps> = ({
             />
           ))}
         </FlatGrid>
-      )}
-
-      {onNavigateToMerch && (
-        <ArchiveCallout>
-          <span className="lead">Want to explore all upcoming drops & colorways in one place?</span>
-          <button
-            type="button"
-            className="explore-btn"
-            onClick={onNavigateToMerch}
-          >
-            Explore Full Merch Archive ({products.length} Items) ↗
-          </button>
-        </ArchiveCallout>
       )}
     </ShopContainer>
   );

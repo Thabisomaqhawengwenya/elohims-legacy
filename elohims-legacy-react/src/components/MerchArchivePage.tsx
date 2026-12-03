@@ -28,52 +28,60 @@ const PageWrapper = styled.div`
   overflow-x: hidden;
 `;
 
-const TopNavBar = styled.header`
+const TopBar = styled.header`
   position: sticky;
   top: 0;
   z-index: 100;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 18px 6vw;
+  width: 100%;
   background: var(--nav-bg);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border-light);
 
+  .inner {
+    width: min(100% - 48px, 1280px);
+    margin: 0 auto;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
   .left-group {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 14px;
 
     button.back-btn {
-      background: var(--bg-surface);
-      border: 1.5px solid var(--border-medium);
-      color: var(--text-primary);
-      padding: 8px 16px;
+      height: 34px;
+      padding: 0 14px;
       border-radius: 9999px;
-      font-family: ${({ theme }) => theme.fonts.display};
-      font-size: 0.74rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      border: 1px solid var(--border-medium);
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 0.76rem;
+      font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: all 0.2s ease;
+      transition: background 0.18s ease, border-color 0.18s ease;
 
       &:hover {
-        background: var(--text-primary);
-        color: var(--bg);
+        background: var(--size-btn-bg);
         border-color: var(--text-primary);
-        transform: translateX(-3px);
+      }
+
+      svg {
+        width: 14px;
+        height: 14px;
       }
     }
 
     b.brand {
       font-family: ${({ theme }) => theme.fonts.display};
-      font-size: 1.15rem;
+      font-size: 1.05rem;
       letter-spacing: 0.12em;
       color: var(--text-primary);
 
@@ -86,165 +94,203 @@ const TopNavBar = styled.header`
   .right-group {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
+  }
+`;
 
-    button.theme-btn {
-      background: var(--bg-surface);
-      border: 1.5px solid var(--border-medium);
+const SegmentedPill = styled.div`
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 3px;
+  border-radius: 9999px;
+  border: 1px solid var(--border-medium);
+  background: var(--size-btn-bg);
+  gap: 2px;
+
+  button {
+    height: 24px;
+    padding: 0 11px;
+    border: none;
+    border-radius: 9999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease;
+    background: transparent;
+    color: var(--text-muted);
+
+    &.active {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+    }
+
+    &:hover:not(.active) {
       color: var(--text-primary);
-      padding: 7px 14px;
-      border-radius: 9999px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: all 0.2s ease;
-
-      &:hover {
-        border-color: var(--text-primary);
-      }
     }
+  }
+`;
 
-    button.cart-btn {
-      background: var(--text-primary);
-      color: var(--bg);
-      border: none;
-      padding: 8px 18px;
-      border-radius: 9999px;
-      font-family: ${({ theme }) => theme.fonts.display};
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+const CartPillBtn = styled.button`
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  border: 1px solid var(--border-medium);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.18s ease, opacity 0.18s ease;
 
-      &:hover {
-        opacity: 0.9;
-        transform: scale(1.04);
-      }
-    }
+  &:hover {
+    transform: scale(1.03);
   }
 `;
 
 const ContentContainer = styled.main`
   flex: 1;
-  width: 100%;
-  max-width: 1360px;
+  width: min(100% - 48px, 1280px);
   margin: 0 auto;
-  padding: 40px 6vw 80px;
+  padding: 48px 0 80px;
 `;
 
-const HeaderSection = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+const EditorialHeader = styled.div`
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  align-items: end;
+  gap: 24px;
   margin-bottom: 36px;
 
-  span.eyebrow {
-    font-family: ${({ theme }) => theme.fonts.display};
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--gold);
+  @media (max-width: 780px) {
+    grid-template-columns: 1fr;
+    gap: 14px;
   }
 
-  h1.page-title {
+  h1 {
     font-family: ${({ theme }) => theme.fonts.display};
-    font-size: clamp(2.4rem, 5vw, 4.2rem);
-    letter-spacing: 0.04em;
+    font-size: clamp(2.8rem, 6vw, 4.8rem);
+    letter-spacing: 0.02em;
     text-transform: uppercase;
-    line-height: 1.1;
+    line-height: 0.96;
     margin: 0;
     color: var(--text-primary);
 
-    span.accent {
-      color: var(--gold);
-      font-style: italic;
+    span.o {
+      color: transparent;
+      -webkit-text-stroke: 1.5px var(--outline-stroke);
     }
   }
 
-  p.lead-text {
-    max-width: 680px;
-    font-size: 0.95rem;
+  p.lead {
+    font-size: 0.92rem;
     line-height: 1.6;
-    color: var(--text-muted);
+    color: var(--text-secondary);
+    max-width: 44ch;
     margin: 0;
+    justify-self: end;
+
+    @media (max-width: 780px) {
+      justify-self: start;
+    }
   }
 `;
 
-const ControlsBar = styled.div`
+const FilterRail = styled.div`
+  border-top: 1px solid var(--border-light);
+  border-bottom: 1px solid var(--border-light);
+  padding: 14px 0;
+  margin-bottom: 36px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
-  padding: 16px 20px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-medium);
-  border-radius: 20px;
-  margin-bottom: 36px;
 
-  .filter-pills {
+  .tabs-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+
+    button.tab-btn {
+      height: 32px;
+      padding: 0 14px;
+      border-radius: 9999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+
+      &.active {
+        background: var(--btn-primary-bg);
+        color: var(--btn-primary-text);
+      }
+
+      &:hover:not(.active) {
+        color: var(--text-primary);
+        border-color: var(--border-medium);
+      }
+    }
+  }
+
+  .color-filter-group {
     display: flex;
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
 
-    button.filter-pill {
-      background: transparent;
-      border: 1px solid var(--border-medium);
-      color: var(--text-muted);
-      padding: 7px 16px;
-      border-radius: 9999px;
-      font-family: ${({ theme }) => theme.fonts.display};
+    span.lbl {
       font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-right: 2px;
+    }
+
+    button.color-pill {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 9999px;
+      border: 1px solid var(--border-light);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+
+      span.dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+      }
 
       &.active {
-        background: var(--text-primary);
-        color: var(--bg);
         border-color: var(--text-primary);
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+        color: var(--text-primary);
+        background: var(--size-btn-bg);
+        font-weight: 600;
       }
 
       &:hover:not(.active) {
         color: var(--text-primary);
-        border-color: var(--text-primary);
+        border-color: var(--border-medium);
       }
-    }
-  }
-
-  .meta-status {
-    font-family: ${({ theme }) => theme.fonts.display};
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-
-    span.dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #22c55e;
-      box-shadow: 0 0 8px #22c55e;
     }
   }
 `;
 
 const CatalogGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 32px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 32px 24px;
   width: 100%;
 
   @media (min-width: 1180px) {
@@ -260,46 +306,85 @@ const CatalogGrid = styled.div`
   }
 `;
 
-const TrustFooterBanner = styled.div`
-  margin-top: 60px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-medium);
-  border-radius: 24px;
-  padding: 30px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
+const EmptyFilterState = styled.div`
+  padding: 64px 20px;
+  text-align: center;
+  border: 1px dashed var(--border-medium);
+  border-radius: 18px;
+  color: var(--text-muted);
 
-  @media (max-width: 768px) {
-    grid-template-columns: 1fr;
-    padding: 24px 20px;
+  p {
+    margin: 0 0 16px 0;
+    font-size: 0.9rem;
   }
 
-  .trust-item {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+  button {
+    height: 36px;
+    padding: 0 18px;
+    border-radius: 9999px;
+    border: 1px solid var(--border-medium);
+    background: transparent;
+    color: var(--text-primary);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
 
-    span.icon-title {
-      font-family: ${({ theme }) => theme.fonts.display};
-      font-size: 0.85rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text-primary);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    p.note {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      margin: 0;
-      line-height: 1.45;
+    &:hover {
+      background: var(--size-btn-bg);
     }
   }
 `;
+
+const ServiceStrip = styled.div`
+  margin-top: 72px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border-light);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .service-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    .head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-primary);
+
+      svg {
+        width: 16px;
+        height: 16px;
+        color: var(--gold);
+        flex-shrink: 0;
+      }
+    }
+
+    p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin: 0;
+    }
+  }
+`;
+
+const COLOR_FILTERS = [
+  { id: 'all', name: 'All', hex: '' },
+  { id: 'washed-black', name: 'Washed Black', hex: '#171719' },
+  { id: 'bone-white', name: 'Bone White', hex: '#EFECE6' },
+  { id: 'sand-beige', name: 'Sand Beige', hex: '#D3C3AE' },
+  { id: 'earth-brown', name: 'Earth Brown', hex: '#4E3B2C' },
+];
 
 export const MerchArchivePage: React.FC<MerchArchivePageProps> = ({
   products,
@@ -314,158 +399,233 @@ export const MerchArchivePage: React.FC<MerchArchivePageProps> = ({
   onToggleTheme,
 }) => {
   const [selectedFilter, setSelectedFilter] = useState<'all' | 'tees' | 'sweaters' | 'hoodies' | 'instock'>('all');
+  const [selectedColor, setSelectedColor] = useState<string>('all');
+
+  const counts = useMemo(() => {
+    const isTee = (p: Product) =>
+      p.category?.toLowerCase().includes('t-shirt') ||
+      p.category?.toLowerCase().includes('tee') ||
+      p.name.toLowerCase().includes('tee');
+    const isSweater = (p: Product) =>
+      p.category?.toLowerCase().includes('sweater') ||
+      p.name.toLowerCase().includes('sweater');
+    const isHoodie = (p: Product) =>
+      p.category?.toLowerCase().includes('hoodie') ||
+      p.name.toLowerCase().includes('hoodie');
+    const isInStock = (p: Product) => p.status === 'in_stock' || p.status === 'available';
+
+    return {
+      all: products.length,
+      tees: products.filter(isTee).length,
+      sweaters: products.filter(isSweater).length,
+      hoodies: products.filter(isHoodie).length,
+      instock: products.filter(isInStock).length,
+    };
+  }, [products]);
 
   const filteredProducts = useMemo(() => {
     return products.filter((p) => {
-      if (selectedFilter === 'all') return true;
-      if (selectedFilter === 'instock') return p.status === 'in_stock' || p.status === 'available';
-      if (selectedFilter === 'tees') {
-        return (
-          p.category?.toLowerCase().includes('t-shirt') ||
-          p.category?.toLowerCase().includes('tee') ||
-          p.name.toLowerCase().includes('tee')
-        );
-      }
-      if (selectedFilter === 'sweaters') {
-        return (
-          p.category?.toLowerCase().includes('sweater') ||
-          p.name.toLowerCase().includes('sweater')
-        );
-      }
-      if (selectedFilter === 'hoodies') {
-        return (
-          p.category?.toLowerCase().includes('hoodie') ||
-          p.name.toLowerCase().includes('hoodie')
-        );
-      }
-      return true;
+      const catMatch =
+        selectedFilter === 'all' ||
+        (selectedFilter === 'instock' && (p.status === 'in_stock' || p.status === 'available')) ||
+        (selectedFilter === 'tees' &&
+          (p.category?.toLowerCase().includes('t-shirt') ||
+            p.category?.toLowerCase().includes('tee') ||
+            p.name.toLowerCase().includes('tee'))) ||
+        (selectedFilter === 'sweaters' &&
+          (p.category?.toLowerCase().includes('sweater') ||
+            p.name.toLowerCase().includes('sweater'))) ||
+        (selectedFilter === 'hoodies' &&
+          (p.category?.toLowerCase().includes('hoodie') ||
+            p.name.toLowerCase().includes('hoodie')));
+
+      if (!catMatch) return false;
+      if (selectedColor === 'all') return true;
+      return Boolean(p.colorways?.some((cw) => cw.id === selectedColor));
     });
-  }, [products, selectedFilter]);
+  }, [products, selectedFilter, selectedColor]);
 
   return (
     <PageWrapper>
-      <TopNavBar>
-        <div className="left-group">
-          <button
-            type="button"
-            className="back-btn"
-            onClick={onBackToStore}
-            title="Return to Interactive Storefront"
-          >
-            ← Return to Store
-          </button>
-          <b className="brand">ELOHIM'S LEGACY</b>
-        </div>
+      <TopBar>
+        <div className="inner">
+          <div className="left-group">
+            <button
+              type="button"
+              className="back-btn"
+              onClick={onBackToStore}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12" />
+                <polyline points="12 19 5 12 12 5" />
+              </svg>
+              <span>Back to Store</span>
+            </button>
+            <b className="brand">ELOHIM'S LEGACY</b>
+          </div>
 
-        <div className="right-group">
-          <button
-            type="button"
-            className="theme-btn"
-            onClick={onToggleTheme}
-            title={isLight ? 'Switch to Dark' : 'Switch to Light'}
-          >
-            {isLight ? 'Dark' : 'Light'}
-          </button>
-          <button
-            type="button"
-            className="cart-btn"
-            onClick={onCartClick}
-            title="Open Shopping Cart"
-          >
-            Cart ({cartCount})
-          </button>
+          <div className="right-group">
+            <SegmentedPill role="group" aria-label="Theme switcher">
+              <button
+                type="button"
+                className={!isLight ? 'active' : ''}
+                onClick={() => {
+                  if (isLight) onToggleTheme();
+                }}
+              >
+                Dark
+              </button>
+              <button
+                type="button"
+                className={isLight ? 'active' : ''}
+                onClick={() => {
+                  if (!isLight) onToggleTheme();
+                }}
+              >
+                Light
+              </button>
+            </SegmentedPill>
+            <CartPillBtn type="button" onClick={onCartClick}>
+              Cart ({cartCount})
+            </CartPillBtn>
+          </div>
         </div>
-      </TopNavBar>
+      </TopBar>
 
       <ContentContainer>
-        <HeaderSection>
-          <span className="eyebrow">The Official Collection Archive · Zimbabwe</span>
-          <h1 className="page-title">
-            All <span className="accent">Merchandise</span>
+        <EditorialHeader>
+          <h1>
+            All <span className="o">Merch</span>
           </h1>
-          <p className="lead-text">
-            Faith you can wear. Heavyweight 280–420 GSM streetwear forged in purpose, printed with divine scripture, and tailored for effortless drape.
+          <p className="lead">
+            Heavyweight 280 to 420 GSM cotton garments cut for relaxed drape. New colorways in Bone White, Sand Beige, and Earth Brown arriving soon.
           </p>
-        </HeaderSection>
+        </EditorialHeader>
 
-        <ControlsBar>
-          <div className="filter-pills">
+        <FilterRail>
+          <div className="tabs-group">
             <button
               type="button"
-              className={`filter-pill ${selectedFilter === 'all' ? 'active' : ''}`}
+              className={`tab-btn ${selectedFilter === 'all' ? 'active' : ''}`}
               onClick={() => setSelectedFilter('all')}
             >
-              All Pieces ({products.length})
+              All ({counts.all})
             </button>
             <button
               type="button"
-              className={`filter-pill ${selectedFilter === 'tees' ? 'active' : ''}`}
+              className={`tab-btn ${selectedFilter === 'tees' ? 'active' : ''}`}
               onClick={() => setSelectedFilter('tees')}
             >
-              Heavyweight Tees (2)
+              Tees ({counts.tees})
             </button>
             <button
               type="button"
-              className={`filter-pill ${selectedFilter === 'sweaters' ? 'active' : ''}`}
+              className={`tab-btn ${selectedFilter === 'sweaters' ? 'active' : ''}`}
               onClick={() => setSelectedFilter('sweaters')}
             >
-              Sweaters (1)
+              Sweaters ({counts.sweaters})
             </button>
             <button
               type="button"
-              className={`filter-pill ${selectedFilter === 'hoodies' ? 'active' : ''}`}
+              className={`tab-btn ${selectedFilter === 'hoodies' ? 'active' : ''}`}
               onClick={() => setSelectedFilter('hoodies')}
             >
-              Hoodies (1)
+              Hoodies ({counts.hoodies})
             </button>
             <button
               type="button"
-              className={`filter-pill ${selectedFilter === 'instock' ? 'active' : ''}`}
+              className={`tab-btn ${selectedFilter === 'instock' ? 'active' : ''}`}
               onClick={() => setSelectedFilter('instock')}
             >
-              In Stock Only
+              In Stock ({counts.instock})
             </button>
           </div>
 
-          <div className="meta-status">
-            <span className="dot" />
-            <span>Showing {filteredProducts.length} of {products.length} garments</span>
+          <div className="color-filter-group">
+            <span className="lbl">Color:</span>
+            {COLOR_FILTERS.map((cf) => (
+              <button
+                key={cf.id}
+                type="button"
+                className={`color-pill ${selectedColor === cf.id ? 'active' : ''}`}
+                onClick={() => setSelectedColor(cf.id)}
+              >
+                {cf.hex && <span className="dot" style={{ backgroundColor: cf.hex }} />}
+                <span>{cf.name}</span>
+              </button>
+            ))}
           </div>
-        </ControlsBar>
+        </FilterRail>
 
-        <CatalogGrid>
-          {filteredProducts.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              onAddToCart={onAddToCart}
-              onOpenLookbook={onOpenLookbook}
-              onOpenSizeGuide={onOpenSizeGuide}
-              onOpenWaitlist={onOpenWaitlist}
-            />
-          ))}
-        </CatalogGrid>
+        {filteredProducts.length > 0 ? (
+          <CatalogGrid>
+            {filteredProducts.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                onAddToCart={onAddToCart}
+                onOpenLookbook={onOpenLookbook}
+                onOpenSizeGuide={onOpenSizeGuide}
+                onOpenWaitlist={onOpenWaitlist}
+              />
+            ))}
+          </CatalogGrid>
+        ) : (
+          <EmptyFilterState>
+            <p>No garments match that filter combination.</p>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedFilter('all');
+                setSelectedColor('all');
+              }}
+            >
+              Reset filters
+            </button>
+          </EmptyFilterState>
+        )}
 
-        <TrustFooterBanner>
-          <div className="trust-item">
-            <span className="icon-title">⚡ Harare Same-Day Dispatch</span>
-            <p className="note">
-              Orders placed before 2 PM dispatched within hours. Swift Courier Connect across all 10 provinces in Zimbabwe.
+        <ServiceStrip>
+          <div className="service-col">
+            <div className="head">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="1" y="3" width="15" height="13" />
+                <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+                <circle cx="5.5" cy="18.5" r="2.5" />
+                <circle cx="18.5" cy="18.5" r="2.5" />
+              </svg>
+              <span>Harare Same-Day Dispatch</span>
+            </div>
+            <p>
+              Orders placed before 2 PM dispatch the same day across Harare, with Swift and Courier Connect delivery nationwide.
             </p>
           </div>
-          <div className="trust-item">
-            <span className="icon-title">💳 Local Payment Methods</span>
-            <p className="note">
-              EcoCash, InnBucks, USD Cash on Delivery, and direct WhatsApp checkout support.
+
+          <div className="service-col">
+            <div className="head">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="1" y="4" width="22" height="16" rx="2" ry="2" />
+                <line x1="1" y1="10" x2="23" y2="10" />
+              </svg>
+              <span>Local Payment Options</span>
+            </div>
+            <p>
+              Pay with EcoCash USD, InnBucks, or USD cash on delivery. Confirmed directly via WhatsApp.
             </p>
           </div>
-          <div className="trust-item">
-            <span className="icon-title">📐 Premium Heavyweight Milled</span>
-            <p className="note">
-              Custom 280 GSM cotton and 380–420 GSM French terry fabrics crafted for lifetime wear.
+
+          <div className="service-col">
+            <div className="head">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z" />
+              </svg>
+              <span>Heavyweight Boxy Cut</span>
+            </div>
+            <p>
+              Custom-milled 280 GSM combed cotton tees and upcoming 380 to 420 GSM fleece capsules.
             </p>
           </div>
-        </TrustFooterBanner>
+        </ServiceStrip>
       </ContentContainer>
     </PageWrapper>
   );

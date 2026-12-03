@@ -4,7 +4,7 @@ import frontImgUrl from '../assets/front.webp';
 import backImgUrl from '../assets/back.webp';
 import tee2FrontUrl from '../assets/tee2-front.jpg';
 import tee2BackUrl from '../assets/tee2-back.jpg';
-import { Product, STORE_DATA } from '../data/content';
+import { Product, ProductColorway, STORE_DATA } from '../data/content';
 
 interface LookbookModalProps {
   isOpen: boolean;
@@ -24,7 +24,7 @@ const fadeIn = keyframes`
 const slideUp = keyframes`
   from {
     opacity: 0;
-    transform: translateY(24px) scale(0.97);
+    transform: translateY(16px) scale(0.98);
   }
   to {
     opacity: 1;
@@ -35,654 +35,551 @@ const slideUp = keyframes`
 const ModalOverlay = styled.div<{ $isOpen: boolean }>`
   position: fixed;
   inset: 0;
-  background: rgba(3, 4, 7, 0.88);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(5, 6, 10, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   z-index: 1200;
   display: ${({ $isOpen }) => ($isOpen ? 'flex' : 'none')};
   align-items: center;
   justify-content: center;
   padding: 20px;
-  animation: ${fadeIn} 0.22s ease-out;
+  animation: ${fadeIn} 0.2s ease-out;
 
-  @media (max-width: 768px) {
-    padding: 10px;
+  @media (max-width: 860px) {
+    padding: 12px;
     align-items: flex-end;
   }
 `;
 
 const ModalContainer = styled.div`
   width: 100%;
-  max-width: 1060px;
-  max-height: 88vh;
+  max-width: 960px;
+  height: min(640px, 90vh);
   background: var(--card-bg);
   border: 1px solid var(--border-medium);
-  border-radius: 28px;
-  box-shadow: 0 35px 90px rgba(0, 0, 0, 0.75);
+  border-radius: 22px;
+  box-shadow: 0 32px 84px rgba(0, 0, 0, 0.65);
   color: var(--text-primary);
-  animation: ${slideUp} 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: ${slideUp} 0.24s cubic-bezier(0.16, 1, 0.3, 1);
   overflow: hidden;
   display: grid;
-  grid-template-columns: 1.12fr 1fr;
+  grid-template-columns: 1.05fr 0.95fr;
+  grid-template-rows: minmax(0, 1fr);
   position: relative;
 
-  @media (max-width: 880px) {
+  @media (max-width: 860px) {
     grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+    height: auto;
     max-height: 92vh;
     overflow-y: auto;
-    border-radius: 24px 24px 16px 16px;
+    border-radius: 22px 22px 16px 16px;
   }
 `;
 
-/* Left Column: High-Res 2D Garment Showcase Stage */
-const ShowcaseStage = styled.div<{ $isZoomed: boolean }>`
+const ShowcaseStage = styled.div<{ $isZoomed: boolean; $canZoom: boolean }>`
   position: relative;
-  background: radial-gradient(
-      circle at 50% 50%,
-      rgba(255, 255, 255, 0.08) 0%,
-      rgba(0, 0, 0, 0.35) 85%
+  min-height: 0;
+  height: 100%;
+  background: #c6c9cf;
+  overflow: hidden;
+  cursor: ${({ $canZoom, $isZoomed }) =>
+    !$canZoom ? 'default' : $isZoomed ? 'zoom-out' : 'zoom-in'};
+  user-select: none;
+
+  @media (max-width: 860px) {
+    height: 360px;
+  }
+
+  img.garment-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    transform: ${({ $isZoomed }) => ($isZoomed ? 'scale(1.75)' : 'scale(1)')};
+  }
+`;
+
+const StageControls = styled.div`
+  position: absolute;
+  inset: 16px;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+
+  .bottom-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+`;
+
+const StageGlassButton = styled.button`
+  pointer-events: auto;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(12, 14, 20, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.18s ease;
+
+  &:hover {
+    background: rgba(12, 14, 20, 0.92);
+    transform: translateY(-1px);
+  }
+
+  svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+`;
+
+const FabricSwatchStage = styled.div<{ $hex: string; $isLightFabric: boolean }>`
+  width: 100%;
+  height: 100%;
+  background-color: ${({ $hex }) => $hex};
+  background-image: repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.03) 0px,
+      rgba(255, 255, 255, 0.03) 1px,
+      transparent 1px,
+      transparent 4px
     ),
-    var(--swatch-stage-bg);
+    radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.22));
+  color: ${({ $isLightFabric }) => ($isLightFabric ? '#141720' : '#f7f6f2')};
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 30px 24px;
-  min-height: 480px;
-  border-right: 1px solid var(--border-light);
-  overflow: hidden;
-  cursor: ${({ $isZoomed }) => ($isZoomed ? 'zoom-out' : 'zoom-in')};
-  user-select: none;
+  text-align: center;
+  padding: 36px;
 
-  @media (max-width: 880px) {
-    border-right: none;
-    border-bottom: 1px solid var(--border-light);
-    min-height: 380px;
-    padding: 24px 16px;
+  span.swatch-eyebrow {
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    opacity: 0.72;
+    margin-bottom: 10px;
   }
 
-  .stage-tags {
-    position: absolute;
-    top: 20px;
-    left: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    z-index: 10;
-    pointer-events: none;
-
-    .drop-chip {
-      font-family: ${({ theme }) => theme.fonts.display};
-      font-size: 0.68rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      font-weight: 700;
-      color: var(--gold);
-      background: rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(8px);
-      padding: 4px 12px;
-      border-radius: 9999px;
-      border: 1px solid rgba(212, 175, 55, 0.3);
-      width: fit-content;
-    }
-
-    .view-chip {
-      font-size: 0.72rem;
-      letter-spacing: 0.06em;
-      font-weight: 600;
-      color: #ffffff;
-      background: rgba(20, 22, 28, 0.7);
-      backdrop-filter: blur(8px);
-      padding: 3px 10px;
-      border-radius: 9999px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      width: fit-content;
-    }
+  h4 {
+    font-family: ${({ theme }) => theme.fonts.display};
+    font-size: 2rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin: 0 0 8px 0;
   }
 
-  /* Single Unified Front/Back Flip Button */
-  .flip-btn-dock {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    z-index: 10;
-
-    button.flip-toggle {
-      background: rgba(10, 12, 16, 0.85);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1.5px solid rgba(255, 255, 255, 0.22);
-      color: #ffffff;
-      padding: 8px 16px;
-      border-radius: 9999px;
-      font-family: ${({ theme }) => theme.fonts.display};
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-
-      &:hover {
-        background: #ffffff;
-        color: #000000;
-        border-color: #ffffff;
-        transform: scale(1.05);
-      }
-
-      &:active {
-        transform: scale(0.96);
-      }
-    }
-  }
-
-  .garment-viewport {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    img {
-      max-width: 88%;
-      max-height: 420px;
-      object-fit: contain;
-      filter: drop-shadow(0 22px 40px rgba(0, 0, 0, 0.55));
-      transition:
-        transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-        filter 0.3s ease;
-      transform: ${({ $isZoomed }) => ($isZoomed ? 'scale(1.85)' : 'scale(1)')};
-    }
-
-    .placeholder-art {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 40px;
-
-      span.glyph {
-        font-size: 3.5rem;
-        color: var(--text-muted);
-        margin-bottom: 12px;
-      }
-
-      h4 {
-        font-family: ${({ theme }) => theme.fonts.display};
-        font-size: 1.4rem;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        margin: 0 0 6px 0;
-      }
-
-      p {
-        font-size: 0.85rem;
-        color: var(--text-muted);
-        margin: 0;
-      }
-    }
-  }
-
-  /* Studio Podium Shadow Base */
-  .podium-base {
-    position: absolute;
-    bottom: 42px;
-    width: 60%;
-    height: 18px;
-    background: radial-gradient(
-      ellipse at center,
-      rgba(0, 0, 0, 0.6) 0%,
-      rgba(0, 0, 0, 0) 75%
-    );
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  /* Bottom Macro Zoom Bar */
-  .bottom-stage-bar {
-    position: absolute;
-    bottom: 18px;
-    left: 20px;
-    right: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    z-index: 10;
-    pointer-events: auto;
-
-    span.hint {
-      font-size: 0.7rem;
-      letter-spacing: 0.04em;
-      color: rgba(255, 255, 255, 0.7);
-      background: rgba(0, 0, 0, 0.55);
-      backdrop-filter: blur(6px);
-      padding: 4px 10px;
-      border-radius: 9999px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-
-      @media (max-width: 480px) {
-        display: none;
-      }
-    }
-
-    .zoom-chips {
-      display: inline-flex;
-      background: rgba(10, 12, 16, 0.75);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 9999px;
-      padding: 3px;
-      gap: 3px;
-
-      button {
-        background: transparent;
-        border: none;
-        color: rgba(255, 255, 255, 0.65);
-        font-family: ${({ theme }) => theme.fonts.display};
-        font-size: 0.68rem;
-        font-weight: 700;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        padding: 4px 10px;
-        border-radius: 9999px;
-        cursor: pointer;
-        transition: all 0.2s ease;
-
-        &.active {
-          background: #ffffff;
-          color: #000000;
-        }
-      }
-    }
+  p {
+    font-size: 0.85rem;
+    max-width: 26ch;
+    line-height: 1.5;
+    opacity: 0.78;
+    margin: 0;
   }
 `;
 
-/* Right Column: Floating Frosted Purchase & Details Panel */
 const DetailsPanel = styled.div`
+  min-height: 0;
+  height: 100%;
+  overflow-y: auto;
+  padding: 28px 32px;
   display: flex;
   flex-direction: column;
-  padding: 34px 32px 30px 32px;
-  overflow-y: auto;
-  position: relative;
+  justify-content: space-between;
+  gap: 16px;
   background: var(--card-bg);
+  border-left: 1px solid var(--border-light);
 
-  @media (max-width: 880px) {
+  @media (max-width: 860px) {
+    height: auto;
+    overflow-y: visible;
+    border-left: none;
+    border-top: 1px solid var(--border-light);
     padding: 24px 20px;
   }
 
-  .top-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 12px;
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: var(--border-medium);
+    border-radius: 4px;
+  }
+`;
 
-    span.eyebrow {
-      font-family: ${({ theme }) => theme.fonts.display};
-      font-size: 0.72rem;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      font-weight: 700;
-      color: var(--gold);
-    }
+const TopBar = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 
-    button.close-btn {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-medium);
-      color: var(--text-muted);
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 0.95rem;
-      transition: all 0.2s ease;
-
-      &:hover {
-        background: var(--text-primary);
-        color: var(--bg);
-        border-color: var(--text-primary);
-        transform: rotate(90deg);
-      }
-    }
+  span.category-label {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--gold);
+    letter-spacing: 0.04em;
   }
 
-  h2.piece-title {
+  button.close-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--border-light);
+    background: transparent;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+
+    &:hover {
+      color: var(--text-primary);
+      border-color: var(--border-medium);
+      background: var(--size-btn-bg);
+    }
+
+    svg {
+      width: 15px;
+      height: 15px;
+    }
+  }
+`;
+
+const TitleBlock = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  h2 {
     font-family: ${({ theme }) => theme.fonts.display};
-    font-size: clamp(1.35rem, 2.2vw, 1.85rem);
-    letter-spacing: 0.05em;
+    font-size: clamp(1.55rem, 2.2vw, 2rem);
+    letter-spacing: 0.03em;
     text-transform: uppercase;
-    margin: 0 0 14px 0;
-    line-height: 1.25;
+    line-height: 1.08;
+    margin: 0;
     color: var(--text-primary);
   }
 
-  .price-stock-row {
+  .price-line {
     display: flex;
     align-items: center;
-    gap: 14px;
-    margin-bottom: 20px;
+    gap: 12px;
     flex-wrap: wrap;
 
-    .price-wrap {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-
-      span.current-price {
-        font-family: ${({ theme }) => theme.fonts.display};
-        font-size: 1.6rem;
-        font-weight: 700;
-        color: var(--text-primary);
-      }
-
-      span.original-price {
-        font-size: 0.95rem;
-        text-decoration: line-through;
-        color: var(--text-muted);
-      }
+    span.current-price {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-primary);
     }
 
-    span.stock-indicator {
+    span.original-price {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      text-decoration: line-through;
+    }
+
+    span.status-text {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      padding: 4px 10px;
-      border-radius: 9999px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-medium);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-secondary);
 
-      &.in-stock {
+      i.dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        display: inline-block;
+        background: currentColor;
+      }
+
+      &.live {
         color: #22c55e;
-        border-color: rgba(34, 197, 94, 0.35);
-
-        &::before {
-          content: '';
-          width: 7px;
-          height: 7px;
-          border-radius: 50%;
-          background: #22c55e;
-          box-shadow: 0 0 8px #22c55e;
-        }
       }
 
-      &.out-of-stock {
-        color: #f59e0b;
-        border-color: rgba(245, 158, 11, 0.35);
-
-        &::before {
-          content: '';
-          width: 7px;
-          height: 7px;
-          border-radius: 50%;
-          background: #f59e0b;
-        }
-      }
-    }
-  }
-
-  /* Scripture Story & Garment Narrative */
-  .story-card {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-light);
-    border-radius: 16px;
-    padding: 16px;
-    margin-bottom: 22px;
-
-    p.description {
-      font-size: 0.88rem;
-      line-height: 1.6;
-      color: var(--text-secondary);
-      margin: 0 0 12px 0;
-    }
-
-    .scripture-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-
-      span.scripture-tag {
-        font-family: ${({ theme }) => theme.fonts.display};
-        font-size: 0.68rem;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
+      &.soon {
         color: var(--gold);
-        background: var(--card-bg);
-        border: 1px solid var(--border-medium);
-        padding: 3px 8px;
-        border-radius: 6px;
-      }
-    }
-  }
-
-  /* Specs Micro-Grid */
-  .specs-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-    margin-bottom: 22px;
-
-    .spec-box {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-light);
-      border-radius: 12px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-
-      span.label {
-        font-size: 0.68rem;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--text-muted);
-      }
-
-      span.value {
-        font-family: ${({ theme }) => theme.fonts.display};
-        font-size: 0.82rem;
-        color: var(--text-primary);
-        font-weight: 600;
-      }
-    }
-  }
-
-  /* Size Selector Section */
-  .size-section {
-    margin-bottom: 24px;
-
-    .size-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-
-      span.size-label {
-        font-size: 0.78rem;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--text-primary);
-      }
-
-      button.size-guide-btn {
-        background: transparent;
-        border: none;
-        color: var(--gold);
-        font-size: 0.74rem;
-        font-weight: 600;
-        text-decoration: underline;
-        cursor: pointer;
-        padding: 0;
-        transition: opacity 0.2s;
-
-        &:hover {
-          opacity: 0.8;
-        }
-      }
-    }
-
-    .size-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-
-      button.size-pill {
-        background: var(--bg-surface);
-        border: 1.5px solid var(--border-medium);
-        color: var(--text-primary);
-        padding: 10px 0;
-        border-radius: 12px;
-        font-family: ${({ theme }) => theme.fonts.display};
-        font-size: 0.85rem;
-        font-weight: 700;
-        cursor: pointer;
-        transition: all 0.2s ease;
-
-        &:hover:not(.active) {
-          border-color: var(--text-primary);
-          transform: translateY(-2px);
-        }
-
-        &.active {
-          background: var(--text-primary);
-          color: var(--bg);
-          border-color: var(--text-primary);
-          box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
-        }
-      }
-    }
-  }
-
-  /* Primary CTA Buttons */
-  .actions-group {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-bottom: 22px;
-
-    button.primary-cart-btn {
-      width: 100%;
-      background: var(--btn-primary-bg);
-      color: var(--btn-primary-text);
-      border: none;
-      padding: 14px 20px;
-      border-radius: 9999px;
-      font-family: ${({ theme }) => theme.fonts.display};
-      font-size: 0.88rem;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
-
-      &:hover {
-        background: var(--btn-hover-bg);
-        transform: translateY(-2px);
-      }
-
-      &:active {
-        transform: scale(0.98);
-      }
-
-      &.added {
-        background: #22c55e;
-        color: #ffffff;
-      }
-    }
-
-    button.secondary-waitlist-btn {
-      width: 100%;
-      background: var(--bg-surface);
-      color: var(--text-primary);
-      border: 1.5px solid var(--border-medium);
-      padding: 14px 20px;
-      border-radius: 9999px;
-      font-family: ${({ theme }) => theme.fonts.display};
-      font-size: 0.85rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: all 0.2s ease;
-
-      &:hover {
-        border-color: var(--text-primary);
-        background: var(--card-bg);
-        transform: translateY(-2px);
-      }
-    }
-
-    a.whatsapp-quick-btn {
-      width: 100%;
-      background: rgba(37, 211, 102, 0.12);
-      color: #25d366;
-      border: 1.5px solid rgba(37, 211, 102, 0.35);
-      padding: 12px 18px;
-      border-radius: 9999px;
-      font-family: ${({ theme }) => theme.fonts.display};
-      font-size: 0.8rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      text-decoration: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: all 0.2s ease;
-
-      &:hover {
-        background: rgba(37, 211, 102, 0.2);
-        border-color: #25d366;
-        transform: translateY(-2px);
-      }
-    }
-  }
-
-  /* Zimbabwe Trust Badges */
-  .trust-strip {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-light);
-    border-radius: 14px;
-    padding: 12px 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-
-    .trust-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.74rem;
-      color: var(--text-secondary);
-
-      span.icon {
-        font-size: 0.95rem;
       }
     }
   }
 `;
+
+const NarrativeBlock = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  p.desc {
+    font-size: 0.85rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    margin: 0;
+  }
+
+  p.scripture-note {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    margin: 0;
+  }
+`;
+
+const ColorwaySection = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .label-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 0.78rem;
+
+    span.key {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    span.val {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+  }
+
+  .swatch-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  button.color-swatch {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+
+    &:hover {
+      transform: scale(1.08);
+    }
+
+    &.active {
+      box-shadow: 0 0 0 2px var(--card-bg), 0 0 0 3.5px var(--text-primary);
+    }
+  }
+`;
+
+const SizeSection = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .size-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.78rem;
+
+    span.key {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    button.size-guide-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      padding: 0;
+
+      &:hover {
+        color: var(--text-primary);
+      }
+    }
+  }
+
+  .size-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+
+    button.size-btn {
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border-medium);
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+
+      &:hover:not(.active) {
+        border-color: var(--text-primary);
+      }
+
+      &.active {
+        background: var(--btn-primary-bg);
+        color: var(--btn-primary-text);
+        border-color: var(--btn-primary-bg);
+        font-weight: 700;
+      }
+    }
+  }
+`;
+
+const SpecsLine = styled.div`
+  padding: 10px 0;
+  border-top: 1px solid var(--border-light);
+  border-bottom: 1px solid var(--border-light);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+
+  span.sep {
+    opacity: 0.4;
+  }
+`;
+
+const ActionsBlock = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  button.primary-cta {
+    width: 100%;
+    height: 46px;
+    border-radius: 12px;
+    border: none;
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-text);
+    font-size: 0.84rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: opacity 0.18s ease, transform 0.18s ease, background 0.18s ease;
+
+    &:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    &:active {
+      transform: scale(0.99);
+    }
+
+    &.added {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  button.secondary-cta {
+    width: 100%;
+    height: 46px;
+    border-radius: 12px;
+    border: 1px solid var(--border-medium);
+    background: transparent;
+    color: var(--text-primary);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease;
+
+    &:hover {
+      background: var(--size-btn-bg);
+      border-color: var(--text-primary);
+    }
+  }
+
+  .sub-links {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 0.74rem;
+    color: var(--text-muted);
+
+    a.wa-link {
+      color: var(--text-secondary);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+
+      &:hover {
+        color: var(--text-primary);
+      }
+    }
+  }
+`;
+
+function isLightHex(hex: string): boolean {
+  const clean = hex.replace('#', '');
+  if (clean.length !== 6) return false;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance > 0.65;
+}
+
+function resolveImageAsset(
+  key: string | undefined,
+  fallbackIsTee2: boolean,
+  side: 'front' | 'back'
+): string | null {
+  if (!key) return null;
+  if (key.startsWith('http') || key.startsWith('data:') || key.startsWith('/')) {
+    return key;
+  }
+  if (key === 'front') return frontImgUrl;
+  if (key === 'back') return backImgUrl;
+  if (key === 'tee2-front') return tee2FrontUrl;
+  if (key === 'tee2-back') return tee2BackUrl;
+  return fallbackIsTee2
+    ? side === 'front'
+      ? tee2FrontUrl
+      : tee2BackUrl
+    : side === 'front'
+      ? frontImgUrl
+      : backImgUrl;
+}
 
 export const LookbookModal: React.FC<LookbookModalProps> = ({
   isOpen,
@@ -693,81 +590,124 @@ export const LookbookModal: React.FC<LookbookModalProps> = ({
   onOpenSizeGuide,
   onOpenWaitlist,
 }) => {
+  const resolvedProduct = useMemo(
+    () => product ?? STORE_DATA.catalog[0],
+    [product]
+  );
+
   const [activeView, setActiveView] = useState<'front' | 'back'>(initialView);
   const [isZoomed, setIsZoomed] = useState<boolean>(false);
-  const [selectedSize, setSelectedSize] = useState<string>('L');
+  const [selectedSize, setSelectedSize] = useState<string>('M');
+  const [selectedColorId, setSelectedColorId] = useState<string>('');
   const [isAdded, setIsAdded] = useState<boolean>(false);
 
-  // Distinguish pieces
   const isTee2 =
-    product?.id === 'lord-i-cant-tee' ||
-    product?.frontImage === 'tee2-front' ||
-    Boolean(product?.name.toLowerCase().includes('lord') || product?.name.toLowerCase().includes("can't"));
+    resolvedProduct.id === 'lord-i-cant-tee' ||
+    resolvedProduct.frontImage === 'tee2-front' ||
+    resolvedProduct.name.toLowerCase().includes('lord') ||
+    resolvedProduct.name.toLowerCase().includes("can't");
 
-  const isTee1 =
-    product?.id === 'tee-1' ||
-    product?.frontImage === 'front' ||
-    Boolean(product?.name.toLowerCase().includes('directed') || product?.name.toLowerCase().includes('elohim'));
+  const isTee =
+    resolvedProduct.category?.toLowerCase().includes('t-shirt') ||
+    resolvedProduct.category?.toLowerCase().includes('tee') ||
+    resolvedProduct.name.toLowerCase().includes('tee');
 
-  const isTee = isTee1 || isTee2;
-  const isAvailable = product?.status === 'available' || (!product?.status && product?.price !== null);
-  const isOutOfStock = product?.status === 'out_of_stock';
+  const colorways: ProductColorway[] = useMemo(
+    () => resolvedProduct.colorways ?? [],
+    [resolvedProduct.colorways]
+  );
 
-  let frontSrc = frontImgUrl;
-  let backSrc = backImgUrl;
+  const activeColorway: ProductColorway | null = useMemo(() => {
+    if (colorways.length === 0) return null;
+    return colorways.find((c) => c.id === selectedColorId) ?? colorways[0];
+  }, [colorways, selectedColorId]);
 
-  if (isTee2) {
-    frontSrc = tee2FrontUrl;
-    backSrc = tee2BackUrl;
-  } else if (product?.frontImage && product.frontImage.startsWith('http')) {
-    frontSrc = product.frontImage;
-    backSrc = product.backImage || product.frontImage;
-  }
-
-  const displayName = product?.name || 'Directed by Elohim Tee';
-  const price = product?.price ?? 25;
-  const originalPrice = product?.originalPrice ?? (price > 0 ? price + 10 : null);
   const availableSizes = useMemo(
-    () => (product?.sizes && product.sizes.length > 0 ? product.sizes : ['S', 'M', 'L', 'XL']),
-    [product?.sizes]
+    () =>
+      resolvedProduct.sizes && resolvedProduct.sizes.length > 0
+        ? resolvedProduct.sizes
+        : ['S', 'M', 'L', 'XL'],
+    [resolvedProduct.sizes]
   );
 
   useEffect(() => {
+    if (!isOpen) return;
     setActiveView(initialView);
     setIsZoomed(false);
     setIsAdded(false);
+    if (colorways.length > 0) {
+      setSelectedColorId(colorways[0].id);
+    } else {
+      setSelectedColorId('');
+    }
     if (availableSizes.length > 0 && !availableSizes.includes(selectedSize)) {
       setSelectedSize(availableSizes[0]);
     }
-  }, [initialView, isOpen, product, availableSizes, selectedSize]);
+  }, [initialView, isOpen, resolvedProduct, colorways, availableSizes, selectedSize]);
 
   useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
+      if (e.key === 'Escape') {
         onClose();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [isOpen, onClose]);
 
-  const handleToggleView = () => {
-    setActiveView((prev) => (prev === 'front' ? 'back' : 'front'));
-  };
+  const isProductInStock =
+    resolvedProduct.status === 'in_stock' ||
+    resolvedProduct.status === 'available';
+  const isOutOfStock = resolvedProduct.status === 'out_of_stock';
+  const isColorwayInStock = activeColorway
+    ? activeColorway.status === 'in_stock'
+    : true;
+  const canPurchase = isProductInStock && isColorwayInStock && resolvedProduct.price !== null;
+
+  const frontSrc = activeColorway
+    ? resolveImageAsset(activeColorway.frontImage, isTee2, 'front')
+    : isTee
+      ? resolveImageAsset(resolvedProduct.frontImage || (isTee2 ? 'tee2-front' : 'front'), isTee2, 'front')
+      : null;
+
+  const backSrc = activeColorway
+    ? resolveImageAsset(activeColorway.backImage, isTee2, 'back')
+    : isTee
+      ? resolveImageAsset(resolvedProduct.backImage || (isTee2 ? 'tee2-back' : 'back'), isTee2, 'back')
+      : null;
+
+  const activePhotoSrc = activeView === 'front' ? frontSrc : backSrc ?? frontSrc;
+  const canShowPhoto = Boolean(activePhotoSrc) && (isProductInStock || isOutOfStock);
+
+  const displayName = resolvedProduct.name;
+  const price = resolvedProduct.price;
+  const originalPrice = resolvedProduct.originalPrice;
 
   const handleAddToCart = () => {
-    if (!onAddToCart || !isAvailable) return;
-    onAddToCart(displayName, price, selectedSize);
+    if (!onAddToCart || !canPurchase || price === null) return;
+    const itemLabel = activeColorway
+      ? `${displayName} (${activeColorway.name})`
+      : displayName;
+    onAddToCart(itemLabel, price, selectedSize);
     setIsAdded(true);
     setTimeout(() => {
       setIsAdded(false);
-    }, 2200);
+    }, 2000);
   };
 
-  // WhatsApp Pre-filled link
   const cleanPhone = STORE_DATA.whatsAppNumber.replace(/[^0-9]/g, '');
+  const orderTarget = activeColorway
+    ? `${displayName} (${activeColorway.name})`
+    : displayName;
   const whatsAppText = encodeURIComponent(
-    `Hi Elohim's Legacy! I would like to order the ${displayName} in size ${selectedSize} ($${price}). Harare delivery / payment instructions please!`
+    `Grace & Peace! I'd like to order ${orderTarget}, size ${selectedSize} ($${price ?? 25} USD).`
   );
   const whatsAppUrl = `https://wa.me/${cleanPhone}?text=${whatsAppText}`;
 
@@ -777,264 +717,261 @@ export const LookbookModal: React.FC<LookbookModalProps> = ({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label={`${displayName} Quick View Showcase`}
+      aria-label={`${displayName} details`}
     >
       <ModalContainer onClick={(e) => e.stopPropagation()}>
-        {/* Left Column: High-Res 2D Garment Showcase Stage (Minus 3D Rotation) */}
         <ShowcaseStage
           $isZoomed={isZoomed}
-          onClick={() => setIsZoomed((prev) => !prev)}
+          $canZoom={canShowPhoto}
+          onClick={() => {
+            if (canShowPhoto) setIsZoomed((prev) => !prev);
+          }}
         >
-          <div className="stage-tags">
-            <span className="drop-chip">
-              {isTee2 ? 'Drop 02 · Boxy Cut' : 'Drop 01 · Original'}
-            </span>
-            <span className="view-chip">
-              {activeView === 'front'
-                ? 'Chest Print Detail'
-                : isTee2
-                  ? 'Scripture Seals & Collage'
-                  : "Back Lord's Prayer (Matt 6:9-13)"}
-            </span>
-          </div>
-
-          {/* Unified Front/Back Flip Toggle Button */}
-          {isTee && (
-            <div className="flip-btn-dock" onClick={(e) => e.stopPropagation()}>
-              <button
-                type="button"
-                className="flip-toggle"
-                onClick={handleToggleView}
-                title={`Switch to ${activeView === 'front' ? 'back' : 'front'} view`}
-              >
-                <span>{activeView === 'front' ? 'Back ⟲' : 'Front ⟲'}</span>
-              </button>
-            </div>
-          )}
-
-          <div className="garment-viewport">
-            {isTee ? (
+          {canShowPhoto && activePhotoSrc ? (
+            <>
               <img
-                src={activeView === 'front' ? frontSrc : backSrc}
-                alt={`${displayName} - ${activeView} view`}
+                className="garment-photo"
+                src={activePhotoSrc}
+                alt={`${displayName} ${activeView} view`}
               />
-            ) : (
-              <div className="placeholder-art">
-                <span className="glyph">✝</span>
-                <h4>{displayName}</h4>
-                <p>Limited Capsule Prototype · Upcoming Drop</p>
-              </div>
-            )}
-          </div>
+              <StageControls>
+                <div className="bottom-row">
+                  {frontSrc && backSrc ? (
+                    <StageGlassButton
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setIsZoomed(false);
+                        setActiveView((prev) => (prev === 'front' ? 'back' : 'front'));
+                      }}
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                        <path d="M3 3v5h5" />
+                        <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                        <path d="M16 16h5v5" />
+                      </svg>
+                      <span>{activeView === 'front' ? 'Show Back' : 'Show Front'}</span>
+                    </StageGlassButton>
+                  ) : (
+                    <span />
+                  )}
 
-          <div className="podium-base" />
-
-          {/* Bottom Zoom & Inspection Dock */}
-          <div className="bottom-stage-bar" onClick={(e) => e.stopPropagation()}>
-            <span className="hint">
-              {isZoomed ? 'Click stage to zoom out' : 'Click garment to inspect print details'}
-            </span>
-
-            <div className="zoom-chips">
-              <button
-                type="button"
-                className={!isZoomed ? 'active' : ''}
-                onClick={() => setIsZoomed(false)}
-              >
-                100% Fit
-              </button>
-              <button
-                type="button"
-                className={isZoomed ? 'active' : ''}
-                onClick={() => setIsZoomed(true)}
-              >
-                185% Macro
-              </button>
-            </div>
-          </div>
-        </ShowcaseStage>
-
-        {/* Right Column: Floating Frosted Purchase & Details Panel */}
-        <DetailsPanel>
-          <div className="top-meta">
-            <span className="eyebrow">
-              {isTee2 ? 'Collection 02 · Biblical Streetwear' : 'Collection 01 · Elohim Exclusive'}
-            </span>
-            <button
-              type="button"
-              className="close-btn"
-              onClick={onClose}
-              aria-label="Close modal"
-            >
-              ✕
-            </button>
-          </div>
-
-          <h2 className="piece-title">{displayName}</h2>
-
-          <div className="price-stock-row">
-            <div className="price-wrap">
-              <span className="current-price">
-                {price !== null ? `$${price}` : 'TBA'}
-              </span>
-              {originalPrice && (
-                <span className="original-price">${originalPrice}</span>
-              )}
-            </div>
-
-            {isAvailable ? (
-              <span className="stock-indicator in-stock">In Stock · Harare Hub</span>
-            ) : isOutOfStock ? (
-              <span className="stock-indicator out-of-stock">Sold Out · Restock Soon</span>
-            ) : (
-              <span className="stock-indicator out-of-stock">VIP Drop · Capsule</span>
-            )}
-          </div>
-
-          {/* Scripture Story & Narrative */}
-          <div className="story-card">
-            <p className="description">
-              {isTee2
-                ? 'Crafted with a relaxed boxy cut from custom-milled 280 GSM cotton. Back piece features the multi-color paper collage typography "Lord, I Can\'t But You Can" anchored by five essential covenant promises.'
-                : isTee1
-                  ? 'A tribute to divine sovereignty. Features the iconic "Directed by Elohim" cutout ransom-style chest print and the complete Lord\'s Prayer (Matthew 6:9–13) on the reverse.'
-                  : product?.specs || 'Exclusive capsule streetwear crafted with heavyweight premium cotton.'}
-            </p>
-
-            <div className="scripture-pills">
-              {isTee2 ? (
-                <>
-                  <span className="scripture-tag">2 Cor 12:9 (Grace)</span>
-                  <span className="scripture-tag">Isa 40:29 (Strength)</span>
-                  <span className="scripture-tag">Matt 19:26 (All Things)</span>
-                  <span className="scripture-tag">Phil 4:13 (Through Christ)</span>
-                  <span className="scripture-tag">Ex 14:14 (Stillness)</span>
-                </>
-              ) : isTee1 ? (
-                <>
-                  <span className="scripture-tag">Matthew 6:9–13 (The Lord's Prayer)</span>
-                  <span className="scripture-tag">Colossians 3:17</span>
-                </>
-              ) : (
-                <span className="scripture-tag">Capsule Release</span>
-              )}
-            </div>
-          </div>
-
-          {/* Specs Micro-Grid */}
-          <div className="specs-grid">
-            <div className="spec-box">
-              <span className="label">Fabric Weight</span>
-              <span className="value">280 GSM Cotton</span>
-            </div>
-            <div className="spec-box">
-              <span className="label">Silhouette</span>
-              <span className="value">Boxy Streetwear Fit</span>
-            </div>
-            <div className="spec-box">
-              <span className="label">Print Style</span>
-              <span className="value">High-Density Plastisol</span>
-            </div>
-            <div className="spec-box">
-              <span className="label">Collar</span>
-              <span className="value">1.25" Reinforced Rib</span>
-            </div>
-          </div>
-
-          {/* Size Selector */}
-          {isAvailable && (
-            <div className="size-section">
-              <div className="size-header">
-                <span className="size-label">Select Size</span>
-                {onOpenSizeGuide && (
-                  <button
+                  <StageGlassButton
                     type="button"
-                    className="size-guide-btn"
-                    onClick={() => {
-                      onClose();
-                      onOpenSizeGuide();
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setIsZoomed((prev) => !prev);
                     }}
                   >
-                    Size Guide (cm/in) ↗
-                  </button>
-                )}
-              </div>
-
-              <div className="size-row">
-                {availableSizes.map((size) => (
-                  <button
-                    key={size}
-                    type="button"
-                    className={`size-pill ${selectedSize === size ? 'active' : ''}`}
-                    onClick={() => setSelectedSize(size)}
-                  >
-                    {size}
-                  </button>
-                ))}
-              </div>
-            </div>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="11" cy="11" r="8" />
+                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                      {isZoomed ? (
+                        <line x1="8" y1="11" x2="14" y2="11" />
+                      ) : (
+                        <>
+                          <line x1="11" y1="8" x2="11" y2="14" />
+                          <line x1="8" y1="11" x2="14" y2="11" />
+                        </>
+                      )}
+                    </svg>
+                    <span>{isZoomed ? 'Reset' : 'Zoom'}</span>
+                  </StageGlassButton>
+                </div>
+              </StageControls>
+            </>
+          ) : (
+            <FabricSwatchStage
+              $hex={activeColorway?.hex || '#171719'}
+              $isLightFabric={isLightHex(activeColorway?.hex || '#171719')}
+            >
+              <span className="swatch-eyebrow">
+                {activeColorway ? 'Upcoming Colorway' : 'Next Capsule Drop'}
+              </span>
+              <h4>{activeColorway ? activeColorway.name : displayName}</h4>
+              <p>
+                {activeColorway
+                  ? `Studio photography for ${activeColorway.name} drops with the next batch.`
+                  : resolvedProduct.specs || 'Heavyweight cotton capsule release.'}
+              </p>
+            </FabricSwatchStage>
           )}
+        </ShowcaseStage>
 
-          {/* Action CTAs */}
-          <div className="actions-group">
-            {isAvailable ? (
-              <>
-                <button
-                  type="button"
-                  className={`primary-cart-btn ${isAdded ? 'added' : ''}`}
-                  onClick={handleAddToCart}
-                >
-                  {isAdded ? `Added to Cart (${selectedSize}) ✓` : `Add to Cart — $${price}`}
-                </button>
-
-                <a
-                  href={whatsAppUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="whatsapp-quick-btn"
-                >
-                  <span>Order via WhatsApp ↗</span>
-                </a>
-              </>
-            ) : isOutOfStock ? (
+        <DetailsPanel>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <TopBar>
+              <span className="category-label">
+                {resolvedProduct.category || 'Heavyweight Tee'}
+              </span>
               <button
                 type="button"
-                className="secondary-waitlist-btn"
-                onClick={() => {
-                  onClose();
-                  onOpenWaitlist?.(`${displayName} (Restock Alert)`);
-                }}
+                className="close-btn"
+                onClick={onClose}
+                aria-label="Close quick view"
               >
-                Notify Me When Restocked ↗
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
               </button>
-            ) : (
-              <button
-                type="button"
-                className="secondary-waitlist-btn"
-                onClick={() => {
-                  onClose();
-                  onOpenWaitlist?.(displayName);
-                }}
-              >
-                Join VIP Drop Waitlist ↗
-              </button>
+            </TopBar>
+
+            <TitleBlock>
+              <h2>{displayName}</h2>
+              <div className="price-line">
+                <span className="current-price">
+                  {price !== null ? `$${price}` : 'TBA'}
+                </span>
+                {originalPrice && price !== null && originalPrice > price && (
+                  <span className="original-price">${originalPrice}</span>
+                )}
+                <span className={`status-text ${canPurchase ? 'live' : 'soon'}`}>
+                  <i className="dot" />
+                  {canPurchase
+                    ? 'In stock, Harare dispatch'
+                    : isOutOfStock
+                      ? 'Out of stock'
+                      : 'Coming soon'}
+                </span>
+              </div>
+            </TitleBlock>
+
+            <NarrativeBlock>
+              <p className="desc">
+                {resolvedProduct.description ||
+                  'Heavyweight combed cotton with a relaxed boxy shoulder drape and durable plastisol screenprint.'}
+              </p>
+              {isTee && (
+                <p className="scripture-note">
+                  {isTee2
+                    ? 'Scripture seals: 2 Cor 12:9, Isa 40:29, Matt 19:26, Phil 4:13, Ex 14:14.'
+                    : 'Back print: Matthew 6:9-13 (The Lord\u2019s Prayer).'}
+                </p>
+              )}
+            </NarrativeBlock>
+
+            {colorways.length > 0 && (
+              <ColorwaySection>
+                <div className="label-row">
+                  <span className="key">Color:</span>
+                  <span className="val">
+                    {activeColorway?.name}
+                    {activeColorway?.status === 'soon' ? ' (Upcoming)' : ''}
+                  </span>
+                </div>
+                <div className="swatch-row">
+                  {colorways.map((cw) => (
+                    <button
+                      key={cw.id}
+                      type="button"
+                      className={`color-swatch ${activeColorway?.id === cw.id ? 'active' : ''}`}
+                      style={{ backgroundColor: cw.hex }}
+                      onClick={() => {
+                        setSelectedColorId(cw.id);
+                        setIsZoomed(false);
+                      }}
+                      title={`${cw.name}${cw.status === 'soon' ? ' (Coming soon)' : ''}`}
+                      aria-label={`Select color ${cw.name}`}
+                    />
+                  ))}
+                </div>
+              </ColorwaySection>
+            )}
+
+            {canPurchase && (
+              <SizeSection>
+                <div className="size-header">
+                  <span className="key">Size: {selectedSize}</span>
+                  {onOpenSizeGuide && (
+                    <button
+                      type="button"
+                      className="size-guide-btn"
+                      onClick={() => {
+                        onClose();
+                        onOpenSizeGuide();
+                      }}
+                    >
+                      Size guide
+                    </button>
+                  )}
+                </div>
+                <div className="size-row">
+                  {availableSizes.map((size) => (
+                    <button
+                      key={size}
+                      type="button"
+                      className={`size-btn ${selectedSize === size ? 'active' : ''}`}
+                      onClick={() => setSelectedSize(size)}
+                    >
+                      {size}
+                    </button>
+                  ))}
+                </div>
+              </SizeSection>
             )}
           </div>
 
-          {/* Zimbabwe Trust Strip */}
-          <div className="trust-strip">
-            <div className="trust-row">
-              <span className="icon">⚡</span>
-              <span>
-                <strong>Harare Same-Day Dispatch</strong> · Bulawayo & Nationwide 24–48h
-              </span>
-            </div>
-            <div className="trust-row">
-              <span className="icon">💳</span>
-              <span>
-                <strong>Payment:</strong> EcoCash, InnBucks, USD Cash on Delivery
-              </span>
-            </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <SpecsLine>
+              <span>280 GSM cotton</span>
+              <span className="sep">/</span>
+              <span>Boxy fit</span>
+              <span className="sep">/</span>
+              <span>Reinforced collar</span>
+            </SpecsLine>
+
+            <ActionsBlock>
+              {canPurchase ? (
+                <button
+                  type="button"
+                  className={`primary-cta ${isAdded ? 'added' : ''}`}
+                  onClick={handleAddToCart}
+                >
+                  {isAdded ? (
+                    <>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                      <span>Added ({selectedSize})</span>
+                    </>
+                  ) : (
+                    <span>Add to Bag - ${price}</span>
+                  )}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="secondary-cta"
+                  onClick={() => {
+                    const target = activeColorway
+                      ? `${displayName} (${activeColorway.name})`
+                      : displayName;
+                    onClose();
+                    onOpenWaitlist?.(target);
+                  }}
+                >
+                  {isOutOfStock
+                    ? 'Notify me on restock'
+                    : `Notify when ${activeColorway ? activeColorway.name : displayName} drops`}
+                </button>
+              )}
+
+              <div className="sub-links">
+                <span>Harare same-day. EcoCash, InnBucks, USD Cash.</span>
+                {canPurchase && (
+                  <a
+                    href={whatsAppUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="wa-link"
+                  >
+                    Order via WhatsApp
+                  </a>
+                )}
+              </div>
+            </ActionsBlock>
           </div>
         </DetailsPanel>
       </ModalContainer>

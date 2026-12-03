@@ -1,5 +1,14 @@
 export type ProductStatus = 'available' | 'in_stock' | 'out_of_stock' | 'soon';
 
+export interface ProductColorway {
+  id: string;
+  name: string;
+  hex: string;
+  frontImage?: string;
+  backImage?: string;
+  status: 'in_stock' | 'soon';
+}
+
 export interface Product {
   id: string;
   name: string;
@@ -13,6 +22,7 @@ export interface Product {
   image?: string;
   frontImage?: string;
   backImage?: string;
+  colorways?: ProductColorway[];
   meta: string;
   description?: string;
   inStockCount?: number;
@@ -101,6 +111,34 @@ export const STORE_DATA = {
       inStockCount: 35,
       frontImage: 'front',
       backImage: 'back',
+      colorways: [
+        {
+          id: 'washed-black',
+          name: 'Washed Black',
+          hex: '#171719',
+          frontImage: 'front',
+          backImage: 'back',
+          status: 'in_stock',
+        },
+        {
+          id: 'bone-white',
+          name: 'Bone White',
+          hex: '#EFECE6',
+          status: 'soon',
+        },
+        {
+          id: 'sand-beige',
+          name: 'Sand Beige',
+          hex: '#D3C3AE',
+          status: 'soon',
+        },
+        {
+          id: 'earth-brown',
+          name: 'Earth Brown',
+          hex: '#4E3B2C',
+          status: 'soon',
+        },
+      ],
       description:
         'Oversized boxy fit, drop shoulder, soft-washed heavyweight cotton. Directed by Elohim on the front, Matthew 6:9-13 prayer on the back.',
     },
@@ -118,6 +156,34 @@ export const STORE_DATA = {
       inStockCount: 40,
       frontImage: 'tee2-front',
       backImage: 'tee2-back',
+      colorways: [
+        {
+          id: 'washed-black',
+          name: 'Washed Black',
+          hex: '#171719',
+          frontImage: 'tee2-front',
+          backImage: 'tee2-back',
+          status: 'in_stock',
+        },
+        {
+          id: 'bone-white',
+          name: 'Bone White',
+          hex: '#EFECE6',
+          status: 'soon',
+        },
+        {
+          id: 'sand-beige',
+          name: 'Sand Beige',
+          hex: '#D3C3AE',
+          status: 'soon',
+        },
+        {
+          id: 'earth-brown',
+          name: 'Earth Brown',
+          hex: '#4E3B2C',
+          status: 'soon',
+        },
+      ],
       description:
         "Oversized boxy streetwear tee in soft-washed black. Directed by Elohim collage on the chest, and 'Lord, I Can't But You Can' collage with scripture seals across the back.",
     },

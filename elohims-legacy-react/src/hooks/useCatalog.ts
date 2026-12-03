@@ -9,7 +9,7 @@ import {
   INITIAL_SETTINGS,
 } from '../data/content';
 
-const CATALOG_STORAGE_KEY = 'elohims_catalog_v6';
+const CATALOG_STORAGE_KEY = 'elohims_catalog_v7';
 const PROMO_STORAGE_KEY = 'elohims_promo_v1';
 const SETTINGS_STORAGE_KEY = 'elohims_settings_v1';
 
@@ -21,11 +21,21 @@ export function useCatalog() {
         if (saved) {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            const existingIds = new Set(parsed.map((p: Product) => p.id));
+            const defaultsById = new Map(
+              (STORE_DATA.catalog as Product[]).map((p) => [p.id, p])
+            );
+            const hydrated = parsed.map((p: Product) => {
+              const def = defaultsById.get(p.id);
+              if (def?.colorways && (!p.colorways || p.colorways.length === 0)) {
+                return { ...p, colorways: def.colorways };
+              }
+              return p;
+            });
+            const existingIds = new Set(hydrated.map((p: Product) => p.id));
             const missingDefaults = (STORE_DATA.catalog as Product[]).filter(
               (p) => !existingIds.has(p.id)
             );
-            return missingDefaults.length > 0 ? [...parsed, ...missingDefaults] : parsed;
+            return missingDefaults.length > 0 ? [...hydrated, ...missingDefaults] : hydrated;
           }
         }
       } catch (err) {
