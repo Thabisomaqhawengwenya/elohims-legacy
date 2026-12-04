@@ -43,26 +43,48 @@ const CardWrapper = styled.div<{ $soon: boolean; $outOfStock: boolean }>`
   }
 `;
 
-const SwatchStage = styled.div`
+const SwatchStage = styled.div<{ $showBack?: boolean }>`
   position: relative;
   height: 315px;
   width: 100%;
   border-radius: 14px;
   overflow: hidden;
-  background: #c6c9cf;
+  background: #0b0c10;
   cursor: pointer;
 
   img.garment-photo {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
     object-position: center;
     display: block;
-    transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+    transition:
+      opacity 0.32s ease,
+      transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  &:hover img.garment-photo {
-    transform: scale(1.03);
+  img.garment-photo.front {
+    opacity: ${({ $showBack }) => ($showBack ? 0 : 1)};
+  }
+
+  img.garment-photo.back {
+    opacity: ${({ $showBack }) => ($showBack ? 1 : 0)};
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover img.garment-photo {
+      transform: scale(1.03);
+    }
+
+    &:hover img.garment-photo.front {
+      opacity: 0;
+    }
+
+    &:hover img.garment-photo.back {
+      opacity: 1;
+    }
   }
 `;
 
@@ -136,6 +158,10 @@ const FlipButton = styled.button`
   svg {
     width: 12px;
     height: 12px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    display: none;
   }
 `;
 
@@ -397,8 +423,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       ? resolveCardImage(product.backImage || (isTee2 ? 'tee2-back' : 'back'), isTee2, 'back')
       : null;
 
-  const displaySrc = activeView === 'front' ? frontSrc : backSrc ?? frontSrc;
-  const showPhoto = Boolean(displaySrc) && (isProductInStock || isOutOfStock);
+  const hasFrontAndBack = Boolean(frontSrc && backSrc);
+  const showPhoto = Boolean(frontSrc || backSrc) && (isProductInStock || isOutOfStock);
 
   const handleToggleView = (e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
@@ -426,18 +452,18 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     >
       <SwatchStage
         className="sw"
+        $showBack={hasFrontAndBack && activeView === 'back'}
         onClick={() => {
           onOpenLookbook?.(activeView, product);
         }}
-        title={`View ${product.name}`}
       >
-        {showPhoto && displaySrc ? (
+        {showPhoto && (frontSrc || backSrc) ? (
           <>
-            {frontSrc && backSrc && (
+            {hasFrontAndBack && (
               <FlipButton
                 type="button"
                 onClick={handleToggleView}
-                title={`Switch to ${activeView === 'front' ? 'back' : 'front'} view`}
+                aria-label={`Switch to ${activeView === 'front' ? 'back' : 'front'} view`}
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
@@ -449,12 +475,29 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               </FlipButton>
             )}
 
-            <img
-              className="garment-photo"
-              src={displaySrc}
-              alt={`${product.name} ${activeView}`}
-              loading="eager"
-            />
+            {hasFrontAndBack ? (
+              <>
+                <img
+                  className="garment-photo front"
+                  src={frontSrc!}
+                  alt={`${product.name} front`}
+                  loading="eager"
+                />
+                <img
+                  className="garment-photo back"
+                  src={backSrc!}
+                  alt={`${product.name} back`}
+                  loading="eager"
+                />
+              </>
+            ) : (
+              <img
+                className="garment-photo"
+                src={(frontSrc || backSrc)!}
+                alt={product.name}
+                loading="eager"
+              />
+            )}
           </>
         ) : (
           <FabricPlaceholder
